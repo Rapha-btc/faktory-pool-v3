@@ -14,6 +14,7 @@
 (define-constant PRECISION u1000000)
 (define-constant LP_REBATE u3000)
 (define-constant FAKTORY_FEE u1000)
+(define-constant MIN_SEED u10000) ;; 10k sats: a tiny pool makes every rounding count
 (define-constant FAKTORY_ADDRESS 'SMH8FRN30ERW1SX26NJTJCKTDR3H27NRJ6W75WQE)
 
 (define-fungible-token lp-sbtc-token)
@@ -340,6 +341,8 @@
     (asserts! (is-eq contract-caller DEPLOYER) ERR_UNAUTHORIZED)
 
     (asserts! (not (var-get pool-opened)) ERR_UNAUTHORIZED)
+    (asserts! (not (is-eq (contract-of token) SBTC)) ERR_WRONG_TOKEN)
+    (asserts! (>= seed MIN_SEED) ERR_ZERO_DEPOSIT)
     (var-set pool-opened true)
     (var-set token-contract (contract-of token))
     (var-set token-asset asset)
@@ -348,9 +351,12 @@
     (try! (add-liquidity token seed seed seed))
 
     (try! (ft-transfer? lp-sbtc-token seed tx-sender SAINT))
-    (try! (contract-call? token transfer extra-token contract-caller current-contract
-      none
-    ))
+    (if (> extra-token u0)
+      (try! (contract-call? token transfer extra-token contract-caller current-contract
+        none
+      ))
+      true
+    )
 
     ;; Clarity cannot read a token's asset name, so prove `asset` is right: send
     ;; 1 unit out under with-ft. A wrong name aborts init instead of bricking
