@@ -22,3 +22,10 @@ A design choice of the token, not a pool bug; fak.fun tokens have no pause. (Bou
 `get-exchange-quote` gives the sBTC side before the 0.1% Faktory fee on both sides (`amount-in` on a buy, `amount-out`
 on a sell) and returns `fee` next to it. On a sell, the user receives `amount-out - fee`: set `min-sbtc-out` from that.
 (Bounty mxlb8jqz: mxld14ll, rejected as by design.)
+
+### Inbound token pulls are wrapped in `restrict-assets?`
+`sell`, `add-liquidity` and `initialize-pool` pull the token by calling the token's own `transfer`, which runs with the
+user as tx-sender. Each pull is wrapped in `restrict-assets?` on the user with `with-ft` for the exact amount: nothing else
+(sBTC, LP, other tokens) can leave the user during that call. sBTC pulls are not wrapped: sBTC is a fixed, known,
+immutable contract. Side effect: a wrong `asset` name already aborts init at the seed `add-liquidity`. (Bounty mxlb8jqz:
+mxleyh9d, Sober Dex.)
