@@ -271,14 +271,14 @@
         (var-get reserve-sbtc)
       ))
       (fee-in (if is-buy
-        (/ (* amount-in FAKTORY_FEE) PRECISION)
+        (/ (+ (* amount-in FAKTORY_FEE) (- PRECISION u1)) PRECISION)
         u0
       ))
       (in-after-rebate (/ (* (- amount-in fee-in) (- PRECISION LP_REBATE)) PRECISION))
       (amount-out (/ (* in-after-rebate reserve-out) (+ reserve-in in-after-rebate)))
       (fee-out (if is-buy
         u0
-        (/ (* amount-out FAKTORY_FEE) PRECISION)
+        (/ (+ (* amount-out FAKTORY_FEE) (- PRECISION u1)) PRECISION)
       ))
     )
     {
