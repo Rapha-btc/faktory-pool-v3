@@ -348,6 +348,7 @@
 
     (asserts! (not (var-get pool-opened)) ERR_UNAUTHORIZED)
     (asserts! (not (is-eq (contract-of token) SBTC)) ERR_WRONG_TOKEN)
+    (asserts! (and (> (len asset) u0) (not (is-eq asset "*"))) ERR_WRONG_TOKEN)
     (asserts! (>= seed MIN_SEED) ERR_ZERO_DEPOSIT)
     (var-set pool-opened true)
     (var-set token-contract (contract-of token))
