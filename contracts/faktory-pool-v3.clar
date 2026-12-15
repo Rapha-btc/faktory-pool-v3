@@ -352,7 +352,13 @@
       none
     ))
 
-    (var-set reserve-token (+ (var-get reserve-token) extra-token))
+    ;; Clarity cannot read a token's asset name, so prove `asset` is right: send
+    ;; 1 unit out under with-ft. A wrong name aborts init instead of bricking
+    ;; buy and remove-liquidity later (bounty mxlb8jqz).
+    (try! (as-contract? ((with-ft (contract-of token) asset u1))
+      (try! (contract-call? token transfer u1 current-contract FAKTORY_ADDRESS none))
+    ))
+    (var-set reserve-token (- (+ (var-get reserve-token) extra-token) u1))
     (map-set approved-callers
       'SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.fakfun-core-v3 true
     )
