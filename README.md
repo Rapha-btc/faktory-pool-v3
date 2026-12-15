@@ -18,10 +18,12 @@ init with fak.fun standard SIP-010 tokens. (Bounty mxlb8jqz: mxn8e1kn, mxnb96c9,
 `remove-liquidity` pays out both sides, so if the token itself can be paused, LPs cannot withdraw while it is paused.
 A design choice of the token, not a pool bug; fak.fun tokens have no pause. (Bounty mxlb8jqz: mxlcbipv F2.)
 
-### The sell quote is before the Faktory fee
+### The quote gives `user-out` next to `amount-out`
 `get-exchange-quote` gives the sBTC side before the 0.1% Faktory fee on both sides (`amount-in` on a buy, `amount-out`
-on a sell) and returns `fee` next to it. On a sell, the user receives `amount-out - fee`: set `min-sbtc-out` from that.
-(Bounty mxlb8jqz: mxld14ll, rejected as by design.)
+on a sell) and returns `fee` next to it. It also returns `user-out`, what reaches the user: `amount-out` on a buy
+(fee already taken on the way in), `amount-out - fee` on a sell. Front ends show `user-out` and set `min-sbtc-out` /
+`min-token-out` from it. Execution and print events already report the net amount. (Bounty mxlb8jqz: mxld14ll,
+Elegant Jay.)
 
 ### Inbound token pulls are wrapped in `restrict-assets?`
 `sell`, `add-liquidity` and `initialize-pool` pull the token by calling the token's own `transfer`, which runs with the

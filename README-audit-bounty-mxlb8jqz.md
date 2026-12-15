@@ -33,7 +33,7 @@ mxm65iha is a near-verbatim copy of mxlbmfdeb's text, filed 14 hours later.
 | 2 | Gate bypass via `as-contract?` | mxlbn8tk Devoted Panda (PoC not run); first run: mxlbnujs Frosty Narwhal | Fixed: contract-caller must be a mainnet wallet or approved | 3ddf75b |
 | 3 | Init accepts sBTC as token | mxlbpgev True Pike | Fixed: token != sBTC (u408); plus MIN_SEED 10k sats | 22e4890 |
 | 4 | 0.1% fee floors to 0 under 1,000 units | mxlbmfde Cosmic Basilisk | Fixed: fee rounds up | 929dcd3 |
-| 5 | Sell quote before fee | mxld14ll Elegant Jay | Rejected: by design, consistent (README) | - |
+| 5 | Sell quote before fee | mxld14ll Elegant Jay | Valid (partial): `user-out` added to quote, 1k tip | - |
 | 6 | Init reverts when extra-token = 0 | mxlc9mx0 Quantum Nico | Fixed: transfer only if > 0 | 22e4890 |
 | 7 | Pre-init dust buy divides by zero | mxld14ll Elegant Jay | Rejected: nothing moves, unreachable after init | - |
 | + | `restrict-assets?` on inbound token pulls | mxleyh9d Sober Dex | Adopted (hardening) | 8e6f995 |
@@ -114,7 +114,7 @@ mxm65iha is a near-verbatim copy of mxlbmfdeb's text, filed 14 hours later.
 - Code: `get-exchange-quote` L277/L285 gives gross `amount-out` on sell. `sell` L146/L150/L173 uses `sbtc-out = gross - fee`. On buy the two values match.
 - Plain words: anything that sets `min-sbtc-out` from the quote with less than 0.1% tolerance always reverts, and a UI shows sell proceeds 0.1% too high. No loss beyond the caller's bounds. Fix it before fakfun-core-v3 builds on the quote.
 - Proposed fix: return net `amount-out` on sell (keep `fee` as is), or add separate gross/net fields. Opinion: return net. Either way, add a test that `quote.amount-out` equals the execution `amount-out` on both sides.
-- **Decision: REJECTED, by design.** The quote is consistent: the sBTC side is always before the Faktory fee (`amount-in` on a buy, `amount-out` on a sell) and `fee` is returned next to it, so net = `amount-out - fee`. Integrators (fakfun-core-v3, FE) subtract it; documented in README.md.
+- **Decision: VALID (partial), fixed.** `amount-out` stays before the fee (consistent with `amount-in` on a buy), but the quote now also returns `user-out` = what reaches the user (`amount-out` on buy, `amount-out - fee` on sell), so a front end reads it directly. Execution and print events were already net. Tipped 1,000 sats (tx 0439709687fee3fa37f3631ceb617f08b9e8fc6d9b4643c61e89bb701f4e26c7).
 
 ### 6. `initialize-pool` reverts when `extra-token` = 0 — Low/Info
 

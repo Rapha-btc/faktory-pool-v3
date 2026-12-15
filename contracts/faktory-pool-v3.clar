@@ -291,6 +291,8 @@
       in-after-rebate: in-after-rebate,
       amount-out: amount-out,
       fee: (+ fee-in fee-out),
+      ;; what reaches the user: = amount-out on buy, amount-out - fee on sell
+      user-out: (- amount-out fee-out),
     }
   )
 )
