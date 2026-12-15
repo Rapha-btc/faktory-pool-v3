@@ -1,0 +1,24 @@
+# faktory-pool-v3
+
+Generic sBTC/token constant-product pool (Clarity 7), one contract per token.
+
+## Design notes
+
+### No emergency pause, by design
+The pool is permissionless: nobody, not even Faktory, can stop trading or freeze LP funds. A pause switch would be an
+admin key over everyone's money. `set-gated` is not a pause: the gate only filters contracts calling the pool; wallets
+calling directly always pass. (Bounty mxlb8jqz: mxlcbipv, mxlcd0vz, mxm064i2.)
+
+### Only initialize with standard tokens
+The pool trusts the token it is initialized with. A non-standard token (fee-on-transfer, one that moves less than asked
+or lies about the transfer) can drain the pool's sBTC through `sell`. That risk belongs to the token, not the pool: only
+init with fak.fun standard SIP-010 tokens. (Bounty mxlb8jqz: mxn8e1kn, mxnb96c9, mxld14ll F-2.)
+
+### A paused token freezes LP exits
+`remove-liquidity` pays out both sides, so if the token itself can be paused, LPs cannot withdraw while it is paused.
+A design choice of the token, not a pool bug; fak.fun tokens have no pause. (Bounty mxlb8jqz: mxlcbipv F2.)
+
+### The sell quote is before the Faktory fee
+`get-exchange-quote` gives the sBTC side before the 0.1% Faktory fee on both sides (`amount-in` on a buy, `amount-out`
+on a sell) and returns `fee` next to it. On a sell, the user receives `amount-out - fee`: set `min-sbtc-out` from that.
+(Bounty mxlb8jqz: mxld14ll, rejected as by design.)

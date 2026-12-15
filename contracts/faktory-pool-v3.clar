@@ -149,7 +149,10 @@
     (try! (check-token token))
     (and (var-get gated) (asserts! (is-approved-caller) ERR_UNAUTHORIZED))
     (asserts! (>= sbtc-out min-sbtc-out) ERR_TOO_MUCH_SLIPPAGE)
-    (try! (contract-call? token transfer token-in sender current-contract none))
+    ;; only token-in may leave the seller while the token's own code runs
+    (try! (restrict-assets? sender ((with-ft (contract-of token) (var-get token-asset) token-in))
+      (try! (contract-call? token transfer token-in sender current-contract none))
+    ))
     (try! (as-contract? ((with-ft SBTC SBTC_NAME sbtc-from-pool))
       (try! (contract-call? SBTC transfer sbtc-out current-contract sender none))
       (if (> fee u0)
@@ -196,7 +199,10 @@
 
     (asserts! (and (> sbtc u0) (> token-amt u0)) ERR_ZERO_DEPOSIT)
     (try! (contract-call? SBTC transfer sbtc sender current-contract none))
-    (try! (contract-call? token transfer token-amt sender current-contract none))
+    ;; only token-amt may leave the LP while the token's own code runs
+    (try! (restrict-assets? sender ((with-ft (contract-of token) (var-get token-asset) token-amt))
+      (try! (contract-call? token transfer token-amt sender current-contract none))
+    ))
     (try! (ft-mint? lp-sbtc-token lp sender))
     (var-set reserve-sbtc (+ (var-get reserve-sbtc) sbtc))
     (var-set reserve-token (+ (var-get reserve-token) token-amt))
@@ -352,8 +358,11 @@
 
     (try! (ft-transfer? lp-sbtc-token seed tx-sender SAINT))
     (if (> extra-token u0)
-      (try! (contract-call? token transfer extra-token contract-caller current-contract
-        none
+      (try! (restrict-assets? contract-caller
+        ((with-ft (contract-of token) asset extra-token))
+        (try! (contract-call? token transfer extra-token contract-caller current-contract
+          none
+        ))
       ))
       true
     )
