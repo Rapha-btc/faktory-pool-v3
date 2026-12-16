@@ -14,6 +14,11 @@ The pool trusts the token it is initialized with. A non-standard token (fee-on-t
 or lies about the transfer) can drain the pool's sBTC through `sell`. That risk belongs to the token, not the pool: only
 init with fak.fun standard SIP-010 tokens. (Bounty mxlb8jqz: mxn8e1kn, mxnb96c9, mxld14ll F-2.)
 
+A token whose `transfer` can change after launch (upgradeable or data-driven) passes the init check, then freezes the
+pool once it starts moving a second asset: every exact `with-ft` leg aborts u128. The pool cannot catch that, so every
+token is vetted by us: either whitelisted through faktory core v3, or each pool deployed and listed by hand.
+(Bounty mxo6zext: mxouuug2 F-1.)
+
 ### A paused token freezes LP exits
 `remove-liquidity` pays out both sides, so if the token itself can be paused, LPs cannot withdraw while it is paused.
 A design choice of the token, not a pool bug; fak.fun tokens have no pause. (Bounty mxlb8jqz: mxlcbipv F2.)
