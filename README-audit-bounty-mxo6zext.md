@@ -1,10 +1,19 @@
 # Bounty mxo6zext — faktory-pool-v3 fixes (c44f800 / 8e6f995) — triage
 
-6,000 sats, single winner. Closes 2026-12-20. **Still open, collecting entries.**
+6,000 sats, single winner. Closed 2026-12-20, 34 entries.
 Scope: the fixes from mxlb8jqz (asset probe, init guards, wallet-only gate, fee ceil, `restrict-assets?`).
 Note: `user-out` in the quote (bcdb3fd) landed after the bounty commit.
 
-Status: 11 entries as of 2026-12-15. All items decided: #1 valid and fixed, the rest rejected.
+Status: all 34 entries triaged (2026-12-23). #1 valid and fixed, #9 valid and accepted as a risk, the rest rejected.
+
+## Winner
+
+Patient Reed (mxo7j3lw), 6,000 sats: #1, the `"*"` wildcard. First valid finding of the bounty, first to report it,
+with a tested fix, and the one with real reach: a pool opened with `"*"` keeps it for good and wildcards every
+user-side `restrict-assets?`, the protection the bounty was about. Fixed in 833bb1f.
+
+The other valid finding, #9 (pre-init revoke undone by init), needs the admin to revoke core before opening the pool,
+then not check: an admin-ordering risk, accepted without a code change. Lower impact than #1, and reported later.
 
 ## Findings
 
@@ -18,6 +27,9 @@ Status: 11 entries as of 2026-12-15. All items decided: #1 valid and fixed, the 
 | 6 | `is-standard-wallet` ignores the version byte (says "mainnet only") | Humble Forge mxoipk51 | — | Info: code vs comment. Add a version check or fix the comment | **REJECTED, disproved on stxer** (see below) |
 | 7 | Pre-init donations to the pool are locked forever | Humble Forge | — | Info, by design (internal reserves) | **REJECTED: by design** |
 | 8 | `err u1` ambiguity | Broad Ox mxof00fo | — | Info | **REJECTED: info** |
+| 9 | `revoke-caller(fakfun-core-v3)` before `initialize-pool` is silently undone: init always re-approves core | mxrqnaq91 (SP2ND3YK…) | credited by later entries | Valid Low (admin ordering) | **VALID Low, risk accepted, no fix**: the admin revokes core after opening the pool, not before (see below) |
+| 10 | Quote shows `user-out` 0 in the dust band; `"*"` also wildcards sell/add | mxphv86m (SP3GCJHK…) | — | Dust aborts and moves nothing (#4); `"*"` is #1 | **REJECTED: duplicates of #4 and #1** |
+| 11 | The asset probe proves the name exists, not that it is the intended asset of a multi-asset token | mxs8u66o (SP2HTPJW…) | — | Info, deployer-triggered, no gain | **REJECTED: info** |
 
 ## #6 disproved: the wallet check does reject other networks
 
@@ -37,6 +49,13 @@ like the pool): https://stxer.xyz/simulations/mainnet/77f942929dbd67e7832da99bef
 | testnet SN multisig | `false` |
 | mainnet contract | `false` |
 | testnet contract | `false` |
+
+## #9 accepted as a risk
+
+`initialize-pool` does `(map-set approved-callers 'SPV9K21….fakfun-core-v3 true)`, so a revoke of core made before
+init is overwritten. No fix: the admin knows init approves core, and revokes it (if ever needed) after opening the
+pool, then checks with a read of the map. Other pre-init settings (`set-gated`, `approve-caller` for other routers)
+are not touched by init.
 
 ## No-finding entries
 
@@ -58,3 +77,7 @@ Wide Sky mxodhi9s (61/61 executed, credits #1), Bold Kai mxogkvb9, Pearl Djinn m
 | mxoipk51 | Humble Forge | 1, 6, 7 |
 | mxouuug2 | Fierce Cobra | 2, 3, 4, 5 |
 | mxp1ij3b | Pearl Djinn | none |
+| mxphv86m | SP3GCJHK… | 10 |
+| mxrqnaq9 | SP2ND3YK… | 9 |
+| mxs8u66o | SP2HTPJW… | 11 |
+| 20 others (mxpicna1 … mxv1hobl) | | none |
