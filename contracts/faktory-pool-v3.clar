@@ -1,7 +1,6 @@
 (impl-trait 'SP3FBR2AGK5H9QBDH3EEN6DF8EK8JY7RX8QJ5SVTE.sip-010-trait-ft-standard.sip-010-trait)
 (use-trait ft-trait 'SP3FBR2AGK5H9QBDH3EEN6DF8EK8JY7RX8QJ5SVTE.sip-010-trait-ft-standard.sip-010-trait)
 
-(define-constant DEPLOYER tx-sender)
 (define-constant SAINT 'SP000000000000000000002Q6VF78)
 (define-constant SBTC 'SM3VDXK3WZZSA84XXFKAFAF15NNZX32CTSG82JFQ4.sbtc-token)
 (define-constant SBTC_NAME "sbtc-token")
@@ -10,12 +9,18 @@
 (define-constant ERR_TOO_MUCH_SLIPPAGE (err u407))
 (define-constant ERR_WRONG_TOKEN (err u408))
 (define-constant ERR_ZERO_DEPOSIT (err u409))
+(define-constant ERR_NOT_PROPOSED (err u410))
 
 (define-constant PRECISION u1000000)
 (define-constant LP_REBATE u3000)
 (define-constant FAKTORY_FEE u1000)
 (define-constant MIN_SEED u10000) ;; 10k sats: a tiny pool makes every rounding count
-(define-constant FAKTORY_ADDRESS 'SMH8FRN30ERW1SX26NJTJCKTDR3H27NRJ6W75WQE)
+;; admin (init, uri, callers, gate) and fee address: each moves only by
+;; propose (current address) + confirm (next address), as dev-pay does
+(define-data-var admin principal tx-sender)
+(define-data-var next-admin (optional principal) none)
+(define-data-var fee-to principal 'SMH8FRN30ERW1SX26NJTJCKTDR3H27NRJ6W75WQE)
+(define-data-var next-fee-to (optional principal) none)
 
 (define-fungible-token lp-sbtc-token)
 (define-data-var lp-name (string-ascii 32) "")
@@ -83,7 +88,7 @@
 )
 
 (define-public (set-token-uri (uri (string-utf8 256)))
-  (if (is-eq contract-caller DEPLOYER)
+  (if (is-eq contract-caller (var-get admin))
     (ok (var-set token-uri (some uri)))
     ERR_UNAUTHORIZED
   )
@@ -106,7 +111,7 @@
     (asserts! (>= token-out min-token-out) ERR_TOO_MUCH_SLIPPAGE)
     (try! (contract-call? SBTC transfer sbtc-to-pool sender current-contract none))
     (if (> fee u0)
-      (try! (contract-call? SBTC transfer fee sender FAKTORY_ADDRESS none))
+      (try! (contract-call? SBTC transfer fee sender (var-get fee-to) none))
       true
     )
     (try! (as-contract?
@@ -156,7 +161,7 @@
     (try! (as-contract? ((with-ft SBTC SBTC_NAME sbtc-from-pool))
       (try! (contract-call? SBTC transfer sbtc-out current-contract sender none))
       (if (> fee u0)
-        (try! (contract-call? SBTC transfer fee current-contract FAKTORY_ADDRESS none))
+        (try! (contract-call? SBTC transfer fee current-contract (var-get fee-to) none))
         true
       )))
     (var-set reserve-token (+ (var-get reserve-token) token-in))
@@ -346,7 +351,7 @@
     (symbol (string-ascii 32))
   )
   (begin
-    (asserts! (is-eq contract-caller DEPLOYER) ERR_UNAUTHORIZED)
+    (asserts! (is-eq contract-caller (var-get admin)) ERR_UNAUTHORIZED)
 
     (asserts! (not (var-get pool-opened)) ERR_UNAUTHORIZED)
     (asserts! (not (is-eq (contract-of token) SBTC)) ERR_WRONG_TOKEN)
@@ -375,7 +380,7 @@
     ;; 1 unit out under with-ft. A wrong name aborts init instead of bricking
     ;; buy and remove-liquidity later (bounty mxlb8jqz).
     (try! (as-contract? ((with-ft (contract-of token) asset u1))
-      (try! (contract-call? token transfer u1 current-contract FAKTORY_ADDRESS none))
+      (try! (contract-call? token transfer u1 current-contract (var-get fee-to) none))
     ))
     (var-set reserve-token (- (+ (var-get reserve-token) extra-token) u1))
     (map-set approved-callers
@@ -404,14 +409,14 @@
 
 (define-public (approve-caller (caller principal))
   (begin
-    (asserts! (is-eq contract-caller DEPLOYER) ERR_UNAUTHORIZED)
+    (asserts! (is-eq contract-caller (var-get admin)) ERR_UNAUTHORIZED)
     (ok (map-set approved-callers caller true))
   )
 )
 
 (define-public (revoke-caller (caller principal))
   (begin
-    (asserts! (is-eq contract-caller DEPLOYER) ERR_UNAUTHORIZED)
+    (asserts! (is-eq contract-caller (var-get admin)) ERR_UNAUTHORIZED)
     (ok (map-set approved-callers caller false))
   )
 )
@@ -435,11 +440,59 @@
 
 (define-public (set-gated (enabled bool))
   (begin
-    (asserts! (is-eq contract-caller DEPLOYER) ERR_UNAUTHORIZED)
+    (asserts! (is-eq contract-caller (var-get admin)) ERR_UNAUTHORIZED)
     (ok (var-set gated enabled))
   )
 )
 
 (define-read-only (is-gated)
   (var-get gated)
+)
+
+;; --- moving the admin or the fee address -----------------------------------
+;; The current address (as contract-caller, so a multisig or smart wallet can
+;; do it) proposes `next`; proposing again replaces the proposal, proposing
+;; itself cancels it. Nothing changes until `next` confirms.
+
+(define-public (propose-admin (next principal))
+  (begin
+    (asserts! (is-eq contract-caller (var-get admin)) ERR_UNAUTHORIZED)
+    (var-set next-admin (if (is-eq next contract-caller) none (some next)))
+    (ok (print { type: "propose-admin", from: contract-caller, next: next }))
+  )
+)
+
+(define-public (confirm-admin)
+  (begin
+    (asserts! (is-eq (some contract-caller) (var-get next-admin)) ERR_NOT_PROPOSED)
+    (var-set admin contract-caller)
+    (var-set next-admin none)
+    (ok (print { type: "confirm-admin", admin: contract-caller }))
+  )
+)
+
+(define-public (propose-fee-to (next principal))
+  (begin
+    (asserts! (is-eq contract-caller (var-get fee-to)) ERR_UNAUTHORIZED)
+    (var-set next-fee-to (if (is-eq next contract-caller) none (some next)))
+    (ok (print { type: "propose-fee-to", from: contract-caller, next: next }))
+  )
+)
+
+(define-public (confirm-fee-to)
+  (begin
+    (asserts! (is-eq (some contract-caller) (var-get next-fee-to)) ERR_NOT_PROPOSED)
+    (var-set fee-to contract-caller)
+    (var-set next-fee-to none)
+    (ok (print { type: "confirm-fee-to", fee-to: contract-caller }))
+  )
+)
+
+(define-read-only (get-roles)
+  {
+    admin: (var-get admin),
+    next-admin: (var-get next-admin),
+    fee-to: (var-get fee-to),
+    next-fee-to: (var-get next-fee-to),
+  }
 )
