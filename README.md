@@ -36,3 +36,18 @@ user as tx-sender. Each pull is wrapped in `restrict-assets?` on the user with `
 (sBTC, LP, other tokens) can leave the user during that call. sBTC pulls are not wrapped: sBTC is a fixed, known,
 immutable contract. Side effect: a wrong `asset` name already aborts init at the seed `add-liquidity`. (Bounty mxlb8jqz:
 mxleyh9d, Sober Dex.)
+
+### Admin and fee address move by propose + confirm
+The admin (init, token URI, approved callers, gate) and the fee address are data-vars, not constants, so a key can
+move (post-quantum migration, a lost key). The current address proposes the next one (`propose-admin`,
+`propose-fee-to`, as contract-caller, so a multisig or smart wallet can do it); proposing again replaces the proposal,
+proposing itself cancels it. Nothing changes until the next address confirms (`confirm-admin`, `confirm-fee-to`), so a
+typo cannot lock the pool. The admin starts as the deployer, the fee address as the Faktory multisig SMH8.
+`get-roles` shows both and any pending proposal. Same pattern as the CCIP-028 dev-pay contract.
+
+## Tests
+
+- `npm test` (clarinet simnet): `tests/roles.test.ts`, the propose + confirm flow for both roles.
+- Mainnet fork (stxer), in the private review repo: `simulations/verify-pool-template-v3.cjs`, 51/51 on 2026-12-23
+  (https://stxer.xyz/simulations/mainnet/f393ed2415fe75c985016d7e97da3e52): ceil LP fix, donation, sandwich caps, and
+  T4: admin and fee address moves, old admin locked out, the next buy's fee reaches the new fee address.
