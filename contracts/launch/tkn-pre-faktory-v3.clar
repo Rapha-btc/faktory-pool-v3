@@ -77,9 +77,23 @@
         ;; Token, Dex and sBTC
         (define-constant SBTC 'SM3VDXK3WZZSA84XXFKAFAF15NNZX32CTSG82JFQ4.sbtc-token)
         (define-constant SBTC_NAME "sbtc-token")
-        (define-constant TOKEN_NAME "TKN") ;; param
-        (define-constant TOKEN-DAO .tkn-faktory-v3) ;; param
-        (define-constant DEX-DAO .tkn-faktory-dex-v3) ;; param
+        ;; no params: the dex sets these once, from its own deployment (init-pre)
+        (define-constant DEPLOYER tx-sender)
+        (define-data-var token-name (string-ascii 128) "")
+        (define-data-var token-dao principal 'SP000000000000000000002Q6VF78)
+        (define-data-var dex-dao principal 'SP000000000000000000002Q6VF78)
+
+        ;; called once by the dex itself, from its deployment (tx-sender = deployer,
+        ;; contract-caller = the dex): nobody types the dex address
+        (define-public (init-pre (token principal) (name (string-ascii 128)))
+          (begin
+            (asserts! (is-eq tx-sender DEPLOYER) ERR-NOT-AUTHORIZED)
+            (asserts! (not (is-eq contract-caller tx-sender)) ERR-NOT-AUTHORIZED)
+            (asserts! (is-eq (var-get dex-dao) 'SP000000000000000000002Q6VF78) ERR-NOT-AUTHORIZED)
+            (var-set dex-dao contract-caller)
+            (var-set token-dao token)
+            (var-set token-name name)
+            (ok (print { type: "init-pre", dex: contract-caller, token: token, token-name: name }))))
 
         (define-data-var target-owner principal 'SP000000000000000000002Q6VF78)
       
@@ -267,11 +281,11 @@
           (let ((claimable (get-claimable-amount tx-sender))
                 (seat-owner tx-sender))
               (asserts! (> (var-get distribution-height) u0) ERR-DISTRIBUTION-NOT-INITIALIZED) 
-              (asserts! (is-eq (contract-of ft) TOKEN-DAO) ERR-WRONG-TOKEN)
+              (asserts! (is-eq (contract-of ft) (var-get token-dao)) ERR-WRONG-TOKEN)
               (asserts! (> (default-to u0 (map-get? seats-owned tx-sender)) u0) ERR-NOT-SEAT-OWNER)
               (asserts! (> claimable u0) ERR-NOTHING-TO-CLAIM)
               (asserts! (>= (var-get ft-balance) claimable) ERR-CONTRACT-INSUFFICIENT-FUNDS)
-              (match (as-contract? ((with-ft TOKEN-DAO TOKEN_NAME claimable))
+              (match (as-contract? ((with-ft (var-get token-dao) (var-get token-name) claimable))
                       (try! (contract-call? ft transfer claimable current-contract seat-owner none)))
                   success
                       (begin
@@ -292,11 +306,11 @@
         (define-public (claim-on-behalf (ft <faktory-token>) (holder principal))
             (let ((claimable (get-claimable-amount holder)))
                 (asserts! (> (var-get distribution-height) u0) ERR-DISTRIBUTION-NOT-INITIALIZED) 
-                (asserts! (is-eq (contract-of ft) TOKEN-DAO) ERR-WRONG-TOKEN)
+                (asserts! (is-eq (contract-of ft) (var-get token-dao)) ERR-WRONG-TOKEN)
                 (asserts! (> (default-to u0 (map-get? seats-owned holder)) u0) ERR-NOT-SEAT-OWNER)
                 (asserts! (> claimable u0) ERR-NOTHING-TO-CLAIM)
                 (asserts! (>= (var-get ft-balance) claimable) ERR-CONTRACT-INSUFFICIENT-FUNDS) 
-                (match (as-contract? ((with-ft TOKEN-DAO TOKEN_NAME claimable))
+                (match (as-contract? ((with-ft (var-get token-dao) (var-get token-name) claimable))
                       (try! (contract-call? ft transfer claimable current-contract holder none)))
                     success
                         (begin
@@ -385,7 +399,7 @@
               (var-set market-open true)
               (var-set governance-active true) ;; jason:  in core/action proposal, checks from create proposal, deadlocks anything happening
               (try! (as-contract? ((with-ft SBTC SBTC_NAME (+ DEX-AMOUNT MULTI-SIG-AMOUNT FEE-AMOUNT)))
-                (try! (contract-call? SBTC transfer DEX-AMOUNT current-contract DEX-DAO none)) ;; BTC to DEX
+                (try! (contract-call? SBTC transfer DEX-AMOUNT current-contract (var-get dex-dao) none)) ;; BTC to DEX
                 (try! (contract-call? SBTC transfer MULTI-SIG-AMOUNT current-contract (var-get faktory1) none))
                 (try! (contract-call? SBTC transfer FEE-AMOUNT current-contract (var-get faktory2) none))))
               (var-set distribution-height burn-block-height)
@@ -394,7 +408,7 @@
               (var-set stx-balance u0)
               (print {
                   type: "distribution-initialized",
-                  token-contract: TOKEN-DAO,
+                  token-contract: (var-get token-dao),
                   distribution-height: burn-block-height,
                   ft-balance: FT-INITIALIZED-BALANCE
               })
@@ -403,12 +417,12 @@
     ;; on Bonding
     (define-public (toggle-bonded)
         (begin
-            (asserts! (is-eq contract-caller DEX-DAO) ERR-NOT-AUTHORIZED)
+            (asserts! (is-eq contract-caller (var-get dex-dao)) ERR-NOT-AUTHORIZED)
             (var-set accelerated-vesting true) 
             (var-set final-airdrop-mode true) 
             (print {
                 type: "bonded",
-                token-contract: TOKEN-DAO,
+                token-contract: (var-get token-dao),
                 bonded-height: burn-block-height,
             }) 
             (ok true)))
@@ -431,7 +445,7 @@
     (define-public (create-fees-receipt (amount uint))
         (let ((current-fees (var-get accumulated-fees)))
             ;; Only the DEX contract can call this function
-            (asserts! (is-eq contract-caller DEX-DAO) ERR-NOT-AUTHORIZED)
+            (asserts! (is-eq contract-caller (var-get dex-dao)) ERR-NOT-AUTHORIZED)
             
             ;; Update accumulated fees
             (var-set accumulated-fees (+ current-fees amount))

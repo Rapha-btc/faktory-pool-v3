@@ -222,6 +222,8 @@
         (var-set ft-balance u80000000000000000)
         ;; this dex becomes the only caller allowed to open its pool
         (unwrap-panic (contract-call? .tkn-faktory-pool-v3 set-dex)) ;; param
+        ;; this dex becomes the only caller the pre trusts (fees, bonded)
+        (unwrap-panic (contract-call? .tkn-pre-faktory-v3 init-pre DEX-TOKEN TOKEN_NAME)) ;; param
         ;; this dex becomes the only caller allowed to deposit the bonus
         (unwrap-panic (contract-call? .tkn-bonus-faktory-v3 init-bonus DEX-TOKEN TOKEN_NAME ORIGINATOR)) ;; param
         ;; register this launch (dex, pre, bonus) on core, so the bonus can log;
