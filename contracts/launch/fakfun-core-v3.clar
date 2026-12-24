@@ -297,7 +297,10 @@
 
 (define-public (execute
     (pool-contract <pool-trait>)
+    (token <ft-trait>)
     (amount uint)
+    (limit-a uint)
+    (limit-b uint)
     (opcode (optional (buff 16)))
   )
   (let (
@@ -308,10 +311,8 @@
         id (map-get? pools id)
         none
       ))
-      (result (try! (contract-call? pool-contract execute amount opcode)))
-      (reserves-after (unwrap! (contract-call? pool-contract quote u0 (some OP_LOOKUP_RESERVES))
-        ERROR_RESERVES
-      ))
+      (result (try! (pool-execute pool-contract token amount limit-a limit-b operation)))
+      (reserves-after (unwrap! (contract-call? pool-contract get-reserves) ERROR_RESERVES))
     )
     (and (var-get gated) (asserts! (is-approved-caller) ERR_NOT_AUTHORIZED))
     (match pool-info
@@ -327,7 +328,7 @@
               amount-out: (get dy result),
               pool-reserves: reserves-after,
               pool-contract: (contract-of pool-contract),
-              min-y-out: u0,
+              min-y-out: limit-a,
             })
             true
           )
@@ -342,7 +343,7 @@
                 amount-out: (get dy result),
                 pool-reserves: reserves-after,
                 pool-contract: (contract-of pool-contract),
-                min-y-out: u0,
+                min-y-out: limit-a,
               })
               true
             )
@@ -358,6 +359,8 @@
                   lp-tokens: (get dk result),
                   pool-reserves: reserves-after,
                   pool-contract: (contract-of pool-contract),
+                  max-sbtc: limit-a,
+                  max-token: limit-b,
                 })
                 true
               )
@@ -373,6 +376,8 @@
                     lp-tokens: (get dk result),
                     pool-reserves: reserves-after,
                     pool-contract: (contract-of pool-contract),
+                    min-sbtc: limit-a,
+                    min-token: limit-b,
                   })
                   true
                 )
@@ -385,6 +390,60 @@
       (asserts! false ERR_POOL_NOT_FOUND)
     )
     (ok result)
+  )
+)
+
+;; buy/sell: amount in, limit-a = min out
+;; add: amount = lp, limit-a = max sbtc, limit-b = max token
+;; remove: amount = lp, limit-a = min sbtc, limit-b = min token
+(define-private (pool-execute
+    (pool-contract <pool-trait>)
+    (token <ft-trait>)
+    (amount uint)
+    (limit-a uint)
+    (limit-b uint)
+    (operation (buff 1))
+  )
+  (if (is-eq operation OP_SWAP_A_TO_B)
+    (let ((r (try! (contract-call? pool-contract buy token amount limit-a))))
+      (ok {
+        dx: amount,
+        dy: (get amount-out r),
+        dk: u0,
+      })
+    )
+    (if (is-eq operation OP_SWAP_B_TO_A)
+      (let ((r (try! (contract-call? pool-contract sell token amount limit-a))))
+        (ok {
+          dx: amount,
+          dy: (get amount-out r),
+          dk: u0,
+        })
+      )
+      (if (is-eq operation OP_ADD_LIQUIDITY)
+        (let ((r (try! (contract-call? pool-contract add-liquidity token amount limit-a
+            limit-b
+          ))))
+          (ok {
+            dx: (get sbtc r),
+            dy: (get token r),
+            dk: (get lp r),
+          })
+        )
+        (if (is-eq operation OP_REMOVE_LIQUIDITY)
+          (let ((r (try! (contract-call? pool-contract remove-liquidity token amount limit-a
+              limit-b
+            ))))
+            (ok {
+              dx: (get sbtc r),
+              dy: (get token r),
+              dk: (get lp r),
+            })
+          )
+          ERR_INVALID_OPERATION
+        )
+      )
+    )
   )
 )
 
