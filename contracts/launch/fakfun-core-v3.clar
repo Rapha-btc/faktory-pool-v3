@@ -13,7 +13,43 @@
 (define-constant OP_REMOVE_LIQUIDITY 0x03)
 (define-constant OP_LOOKUP_RESERVES 0x04)
 
-(use-trait pool-trait 'SP2ZNGJ85ENDY6QRHQ5P2D4FXKGZWCKTB2T0Z55KS.dexterity-traits-v0.liquidity-pool-trait)
+(use-trait ft-trait 'SP3FBR2AGK5H9QBDH3EEN6DF8EK8JY7RX8QJ5SVTE.sip-010-trait-ft-standard.sip-010-trait)
+(define-trait pool-trait (
+  (buy
+    (<ft-trait> uint uint)
+    (response {
+      amount-in: uint,
+      in-after-rebate: uint,
+      amount-out: uint,
+      fee: uint,
+    } uint)
+  )
+  (sell
+    (<ft-trait> uint uint)
+    (response {
+      amount-in: uint,
+      in-after-rebate: uint,
+      amount-out: uint,
+      fee: uint,
+    } uint)
+  )
+  (add-liquidity
+    (<ft-trait> uint uint uint)
+    (response {
+      sbtc: uint,
+      token: uint,
+      lp: uint,
+    } uint)
+  )
+  (remove-liquidity
+    (<ft-trait> uint uint uint)
+    (response {
+      sbtc: uint,
+      token: uint,
+      lp: uint,
+    } uint)
+  )
+))
 (use-trait dex-trait 'SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.faktory-dex-trait-v2.dex-trait)
 (use-trait pre-trait 'SP29D6YMDNAKN1P045T6Z817RTE1AC0JAA99WAX2B.prelaunch-faktory-trait.prelaunch-trait)
 (use-trait token-trait 'SP3XXMS38VTAWTVPE5682XSBFXPTH7XCPEBTX8AN2.faktory-trait-v1.sip-010-trait)
