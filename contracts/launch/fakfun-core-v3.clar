@@ -49,6 +49,14 @@
       lp: uint,
     } uint)
   )
+  (get-reserves
+    ()
+    (response {
+      sbtc: uint,
+      token: uint,
+      lp-supply: uint,
+    } uint)
+  )
 ))
 (use-trait dex-trait 'SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.faktory-dex-trait-v2.dex-trait)
 (use-trait pre-trait 'SP29D6YMDNAKN1P045T6Z817RTE1AC0JAA99WAX2B.prelaunch-faktory-trait.prelaunch-trait)
@@ -109,9 +117,7 @@
       (new-pool-id (+ (var-get last-pool-id) u1))
       (uri (default-to u"https://fak.fun/" pool-uri))
       (caller tx-sender)
-      (reserves-data (unwrap! (contract-call? pool-contract quote u0 (some OP_LOOKUP_RESERVES))
-        ERROR_RESERVES
-      ))
+      (reserves-data (unwrap! (contract-call? pool-contract get-reserves) ERROR_RESERVES))
     )
     (asserts! (is-eq caller (var-get admin)) ERR_NOT_AUTHORIZED)
     (asserts! (is-none (map-get? pool-contracts (contract-of pool-contract)))
@@ -143,9 +149,9 @@
       creation-height: creation-height,
       lp-fee: lp-fee,
       pool-uri: uri,
-      x-amount: (get dx reserves-data),
-      y-amount: (get dy reserves-data),
-      total-shares: (get dk reserves-data),
+      x-amount: (get sbtc reserves-data),
+      y-amount: (get token reserves-data),
+      total-shares: (get lp-supply reserves-data),
     })
     (ok new-pool-id)
   )
@@ -267,10 +273,7 @@
       (let (
           (id (unwrap-panic pool-id))
           (info (unwrap-panic pool-info))
-          (reserves-data (unwrap!
-            (contract-call? pool-contract quote u0 (some OP_LOOKUP_RESERVES))
-            ERROR_RESERVES
-          ))
+          (reserves-data (unwrap! (contract-call? pool-contract get-reserves) ERROR_RESERVES))
         )
         (ok (some {
           pool-id: id,
@@ -282,9 +285,9 @@
           creation-height: (get creation-height info),
           lp-fee: (get lp-fee info),
           pool-uri: (get pool-uri info),
-          x-amount: (get dx reserves-data),
-          y-amount: (get dy reserves-data),
-          total-shares: (get dk reserves-data),
+          x-amount: (get sbtc reserves-data),
+          y-amount: (get token reserves-data),
+          total-shares: (get lp-supply reserves-data),
         }))
       )
       (ok none)

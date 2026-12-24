@@ -342,6 +342,10 @@
   }
 )
 
+(define-read-only (get-reserves)
+  (ok (get-reserves-quote))
+)
+
 (define-public (initialize-pool
     (token <ft-trait>)
     (asset (string-ascii 128))
