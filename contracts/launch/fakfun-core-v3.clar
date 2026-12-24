@@ -213,6 +213,50 @@
   )
 )
 
+;; canonical pool code: only a pool whose code hash equals this one can be
+;; listed by register-canonical-pool
+(define-constant ERR_NOT_CANONICAL (err u1011))
+(define-data-var pool-hash (optional (buff 32)) none)
+
+(define-public (set-pool-hash (new-hash (buff 32)))
+  (begin
+    (asserts! (is-eq tx-sender (var-get admin)) ERR_NOT_AUTHORIZED)
+    (var-set pool-hash (some new-hash))
+    (ok (print {
+      action: "set-pool-hash",
+      pool-hash: new-hash,
+    }))
+  )
+)
+
+(define-read-only (get-pool-hash)
+  (var-get pool-hash)
+)
+
+;; called by a dex from its deployment (tx-sender = admin): lists its pool
+;; only if the pool's code hash is the canonical one
+(define-public (register-canonical-pool
+    (pool-contract <pool-trait>)
+    (name (string-ascii 64))
+    (symbol (string-ascii 32))
+    (x-token principal)
+    (y-token principal)
+    (lp-fee uint)
+    (pool-uri (optional (string-utf8 256)))
+  )
+  (begin
+    (asserts!
+      (is-eq (var-get pool-hash)
+        (some (unwrap! (contract-hash? (contract-of pool-contract)) ERR_NOT_CANONICAL))
+      )
+      ERR_NOT_CANONICAL
+    )
+    (register-pool pool-contract name symbol x-token y-token stacks-block-height
+      lp-fee pool-uri
+    )
+  )
+)
+
 (define-public (edit-pool
     (pool-id uint)
     (pool-contract <pool-trait>)
