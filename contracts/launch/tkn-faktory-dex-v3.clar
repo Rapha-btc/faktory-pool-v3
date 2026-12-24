@@ -1,0 +1,309 @@
+
+    ;; fak.fun DEX @version 3.0 (Clarity 7)
+    ;; Graduation seeds tkn-faktory-pool-v3 (a faktory-pool-v3 fork only the
+    ;; dex set on it can open).
+
+    (impl-trait 'SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.faktory-dex-trait-v2.dex-trait)
+    (use-trait faktory-token 'SP3XXMS38VTAWTVPE5682XSBFXPTH7XCPEBTX8AN2.faktory-trait-v1.sip-010-trait) 
+    
+    (define-constant ERR-MARKET-CLOSED (err u1001))
+    (define-constant ERR-STX-NON-POSITIVE (err u1002))
+    (define-constant ERR-STX-BALANCE-TOO-LOW (err u1003))
+    (define-constant ERR-FT-NON-POSITIVE (err u1004))
+    (define-constant ERR-FETCHING-BUY-INFO (err u1005)) 
+    (define-constant ERR-FETCHING-SELL-INFO (err u1006)) 
+    (define-constant ERR-AMOUNT-TOO-HIGH (err u1007))
+    (define-constant ERR-AMOUNT-TOO-LOW (err u1008)) 
+    (define-constant ERR-TOKEN-NOT-AUTH (err u401))
+    
+  
+;; Fee addresses: each moves only by propose (current address) + confirm (next
+;; address), like the pool's admin and fee address
+(define-data-var fee-receiver principal 'SMHAVPYZ8BVD0BHBBQGY5AQVVGNQY4TNHAKGPYP)
+(define-data-var next-fee-receiver (optional principal) none)
+(define-data-var g-receiver principal 'SM3NY5HXXRNCHS1B65R78CYAC1TQ6DEMN3C0DN74S)
+(define-data-var next-g-receiver (optional principal) none)
+(define-data-var faktory principal 'SMH8FRN30ERW1SX26NJTJCKTDR3H27NRJ6W75WQE)
+(define-data-var next-faktory (optional principal) none)
+(define-constant ERR-NOT-PROPOSED (err u1009))
+    (define-constant ORIGINATOR 'SP3XR4HHP86NWWHV18VG409S6V45VTMHRH3N39FBK) ;; param
+    (define-constant DEX-TOKEN .tkn-faktory-v3) ;; param
+    (define-constant TOKEN_NAME "TKN") ;; param
+    (define-constant SBTC 'SM3VDXK3WZZSA84XXFKAFAF15NNZX32CTSG82JFQ4.sbtc-token)
+    (define-constant SBTC_NAME "sbtc-token")
+  
+    ;; token constants
+    (define-constant TARGET_STX u21000000)
+    (define-constant FAK_STX u4000000) ;; this will be 4M satoshis
+    (define-constant GRAD-FEE u400000)
+    (define-constant DEX-AMOUNT u1000000) 
+    
+    ;; data vars
+    (define-data-var open bool false)
+    (define-data-var bonded bool false)
+    (define-data-var fak-ustx uint u0)
+    (define-data-var ft-balance uint u0)
+    (define-data-var stx-balance uint u0)
+    (define-data-var premium uint u20)
+    
+    (define-public (buy (ft <faktory-token>) (ubtc uint))
+      (begin
+        (and (not (var-get open)) (try! (open-market)))
+        (asserts! (is-eq DEX-TOKEN (contract-of ft)) ERR-TOKEN-NOT-AUTH)
+        (asserts! (var-get open) ERR-MARKET-CLOSED)
+        (asserts! (>= ubtc u4) ERR-STX-NON-POSITIVE)
+        (let (
+              (in-info (unwrap! (get-in ubtc) ERR-FETCHING-BUY-INFO))
+              (total-stx (get total-stx in-info))
+              (total-stk (get total-stk in-info))
+              (total-ft (get ft-balance in-info))
+              (k (get k in-info))
+              (fee (get fee in-info))
+              (pre-fee (/ (* fee u40) u100))
+              (stx-in (get stx-in in-info))
+              (new-stk (get new-stk in-info))
+              (new-ft (get new-ft in-info))
+              (tokens-out (get tokens-out in-info))
+              (new-stx (get new-stx in-info))
+              (ft-receiver tx-sender)
+              (stx-max (/ (* (get stx-to-grad in-info) u115) u100))
+              )
+          (asserts! (<= ubtc stx-max) ERR-AMOUNT-TOO-HIGH)
+          (try! (contract-call? SBTC 
+                      transfer (- fee pre-fee) tx-sender (var-get fee-receiver) none))
+          (try! (contract-call? SBTC 
+                      transfer pre-fee tx-sender .tkn-pre-faktory-v3 none)) ;; param
+          (try! (contract-call? .tkn-pre-faktory-v3 create-fees-receipt pre-fee)) ;; param
+          (try! (contract-call? SBTC 
+                      transfer stx-in tx-sender current-contract none))
+          (try! (as-contract? ((with-ft DEX-TOKEN TOKEN_NAME tokens-out))
+            (try! (contract-call? ft transfer tokens-out current-contract ft-receiver none))))
+          (if (>= new-stx TARGET_STX)
+              (let ((premium-amount (/ (* new-ft (var-get premium)) u100))
+                    (amm-amount (- new-ft premium-amount))
+                    (agent-amount (/ (* premium-amount u60) u100))
+                    (originator-amount (- premium-amount agent-amount))
+                    (amm-ustx (- new-stx GRAD-FEE)))
+                ;; one allowance for everything graduation sends: the bonus and the
+                ;; pool's tokens, the pool's sBTC and the graduation fee, and the
+                ;; seed LP the pool mints to this dex then locks at SAINT
+                (try! (as-contract? ((with-ft DEX-TOKEN TOKEN_NAME (+ premium-amount amm-amount))
+                                     (with-ft SBTC SBTC_NAME (+ amm-ustx GRAD-FEE))
+                                     (with-ft .tkn-faktory-pool-v3 "lp-sbtc-token" amm-ustx)) ;; param
+                  (try! (contract-call? ft transfer premium-amount current-contract .tkn-bonus-faktory-v3 none)) ;; param
+                  (try! (contract-call? .tkn-faktory-pool-v3 initialize-pool .tkn-faktory-v3 TOKEN_NAME amm-ustx (- amm-amount amm-ustx) "sBTC-TKN lp-token" "sBTC-TKN")) ;; param
+                  (try! (contract-call? SBTC transfer GRAD-FEE current-contract (var-get g-receiver) none))))
+                ;; deposit-bonus checks contract-caller = this dex: a plain call
+                (try! (contract-call? .tkn-bonus-faktory-v3 deposit-bonus agent-amount originator-amount)) ;; param
+                (var-set open false)
+                (var-set bonded true)
+                (var-set stx-balance u0)
+                (var-set ft-balance u0)
+                (try! (contract-call? .tkn-pre-faktory-v3 toggle-bonded)) ;; param
+                (print {type: "buy", ft: (contract-of ft), tokens-out: tokens-out, ustx: ubtc, premium-amount: premium-amount, amm-amount: amm-amount,
+                        amm-ustx: amm-ustx,
+                        stx-balance: u0, ft-balance: u0,
+                        fee: fee, grad-fee: GRAD-FEE, maker: tx-sender,
+                        open: false})
+                (ok tokens-out))
+              (begin
+                  (var-set stx-balance new-stx)
+                  (var-set ft-balance new-ft)
+                  (print {type: "buy", ft: (contract-of ft), tokens-out: tokens-out, ustx: ubtc, maker: tx-sender,
+                          stx-balance: new-stx, ft-balance: new-ft,
+                          fee: fee,
+                          open: true})
+              (ok tokens-out))))))
+    
+    (define-read-only (get-in (ubtc uint))
+      (let ((total-stx (var-get stx-balance))
+            (total-stk (+ total-stx (var-get fak-ustx)))
+            (total-ft (var-get ft-balance))
+            (k (* total-ft total-stk))
+            (feek (/ (* ubtc u2) u100))
+            (fee (if (>= feek u3) feek u3)) 
+            (stx-in (if (> ubtc fee) (- ubtc fee) u0))
+            (new-stk (+ total-stk stx-in))
+            (new-ft (/ k new-stk))
+            (tokens-out (- total-ft new-ft))
+            (raw-to-grad (- TARGET_STX total-stx))
+            (stx-to-grad (/ (* raw-to-grad u103) u100)))
+        (ok {total-stx: total-stx,
+             total-stk: total-stk,
+             ft-balance: total-ft,
+             k: k,
+             fee: fee,
+             stx-in: stx-in,
+             new-stk: new-stk,
+             new-ft: new-ft,
+             tokens-out: tokens-out,
+             new-stx: (+ total-stx stx-in),
+             stx-to-grad: stx-to-grad
+             })))
+    
+    (define-public (sell (ft <faktory-token>) (amount uint))
+      (begin
+        (asserts! (is-eq DEX-TOKEN (contract-of ft)) ERR-TOKEN-NOT-AUTH)
+        (asserts! (var-get open) ERR-MARKET-CLOSED)
+        (asserts! (> amount u0) ERR-FT-NON-POSITIVE)
+        (let (
+              (out-info (unwrap! (get-out amount) ERR-FETCHING-SELL-INFO))
+              (total-stx (get total-stx out-info))
+              (total-stk (get total-stk out-info))
+              (total-ft (get ft-balance out-info))
+              (k (get k out-info))
+              (new-ft (get new-ft out-info))
+              (new-stk (get new-stk out-info))
+              (stx-out (get stx-out out-info))
+              (fee (get fee out-info))
+              (pre-fee (/ (* fee u40) u100))
+              (stx-to-receiver (get stx-to-receiver out-info))
+              (new-stx (get new-stx out-info))
+              (stx-receiver tx-sender)
+              )
+          (asserts! (>= stx-out u4) ERR-AMOUNT-TOO-LOW)
+          (asserts! (>= total-stx stx-out) ERR-STX-BALANCE-TOO-LOW)
+          (try! (contract-call? ft transfer amount tx-sender current-contract none))
+          (try! (as-contract? ((with-ft SBTC SBTC_NAME (+ stx-to-receiver fee)))
+            (try! (contract-call? SBTC transfer stx-to-receiver current-contract stx-receiver none))
+            (try! (contract-call? SBTC transfer (- fee pre-fee) current-contract (var-get fee-receiver) none))
+            (try! (contract-call? SBTC transfer pre-fee current-contract .tkn-pre-faktory-v3 none)))) ;; param
+          (try! (contract-call? .tkn-pre-faktory-v3 create-fees-receipt pre-fee)) ;; param
+          (var-set stx-balance new-stx)
+          (var-set ft-balance new-ft)
+          (print {type: "sell", ft: (contract-of ft), amount: amount, stx-to-receiver: stx-to-receiver, maker: tx-sender,
+                  stx-balance: new-stx, ft-balance: new-ft,
+                  fee: fee,
+                  open: true})
+          (ok stx-out))))
+    
+    (define-read-only (get-out (amount uint))
+      (let ((total-stx (var-get stx-balance))
+            (total-stk (+ total-stx (var-get fak-ustx)))
+            (total-ft (var-get ft-balance))
+            (k (* total-ft total-stk))
+            (new-ft (+ total-ft amount))
+            (new-stk (/ k new-ft))
+            (stx-out (if (>= total-stk (+ new-stk u5)) (- (- total-stk new-stk) u1) u0))
+            (feek (/ (* stx-out u2) u100))
+            (fee (if (>= feek u3) feek u3)) 
+            (stx-to-receiver (if (> stx-out fee) (- stx-out fee) u0)))
+        (ok {
+             total-stx: total-stx,
+             total-stk: total-stk,
+             ft-balance: total-ft,
+             k: k,
+             new-ft: new-ft,
+             new-stk: new-stk,
+             stx-out: stx-out,
+             fee: fee,
+             stx-to-receiver: stx-to-receiver,
+             amount-in: amount,
+             new-stx: (- total-stx stx-out)
+             })))
+    
+    (define-read-only (get-open)
+      (ok (var-get open)))
+
+    (define-read-only (get-bonded)
+      (ok (var-get bonded)))
+  
+    (define-public (open-market) 
+      (let ((is-prelaunch-allowing (unwrap-panic (contract-call? .tkn-pre-faktory-v3 is-market-open)))) ;; param
+          (asserts! (not (var-get bonded)) ERR-MARKET-CLOSED)
+          (asserts! is-prelaunch-allowing ERR-MARKET-CLOSED)
+          (var-set open true)
+          (ok true)))
+    
+    ;; boot dex
+      (begin
+        (var-set stx-balance DEX-AMOUNT)
+        (var-set fak-ustx FAK_STX)
+        (var-set ft-balance u80000000000000000)
+        ;; this dex becomes the only caller allowed to open its pool
+        (unwrap-panic (contract-call? .tkn-faktory-pool-v3 set-dex)) ;; param
+        ;; this dex becomes the only caller allowed to deposit the bonus
+        (unwrap-panic (contract-call? .tkn-bonus-faktory-v3 init-bonus DEX-TOKEN TOKEN_NAME ORIGINATOR)) ;; param
+        ;; register this launch (dex, pre, bonus) on core, so the bonus can log;
+        ;; core checks the bonus code hash is the canonical one
+        (unwrap-panic (contract-call? .fakfun-core-v3 register-canonical-dex current-contract
+          .tkn-pre-faktory-v3 .tkn-bonus-faktory-v3 SBTC DEX-TOKEN ;; param
+          TARGET_STX u100000000000000000 (some u69000) (some u1000000000000000)
+          stacks-block-height))
+        ;; list the pool on core: core checks its code hash is the canonical one
+        (unwrap-panic (contract-call? .fakfun-core-v3 register-canonical-pool .tkn-faktory-pool-v3 ;; param
+          "sBTC-TKN lp-token" "sBTC-TKN" SBTC DEX-TOKEN u30 ;; param
+          (some u"https://fak.fun/m/pools/SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.tkn-faktory-pool-v3"))) ;; param
+          (print { 
+              type: "faktory-dex-trait-v2", 
+              dexContract: current-contract,
+              ammReceiver: 'SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22
+         })
+        (ok true))
+
+;; --- moving the fee addresses ----------------------------------------------
+;; The current address (as contract-caller, so a multisig can do it) proposes
+;; `next`; proposing again replaces it, proposing itself cancels it. Nothing
+;; changes until `next` confirms.
+
+(define-public (propose-fee-receiver (next principal))
+  (begin
+    (asserts! (is-eq contract-caller (var-get fee-receiver)) ERR-TOKEN-NOT-AUTH)
+    (var-set next-fee-receiver (if (is-eq next contract-caller) none (some next)))
+    (ok (print { type: "propose-fee-receiver", from: contract-caller, next: next }))
+  )
+)
+
+(define-public (confirm-fee-receiver)
+  (begin
+    (asserts! (is-eq (some contract-caller) (var-get next-fee-receiver)) ERR-NOT-PROPOSED)
+    (var-set fee-receiver contract-caller)
+    (var-set next-fee-receiver none)
+    (ok (print { type: "confirm-fee-receiver", fee-receiver: contract-caller }))
+  )
+)
+
+(define-public (propose-g-receiver (next principal))
+  (begin
+    (asserts! (is-eq contract-caller (var-get g-receiver)) ERR-TOKEN-NOT-AUTH)
+    (var-set next-g-receiver (if (is-eq next contract-caller) none (some next)))
+    (ok (print { type: "propose-g-receiver", from: contract-caller, next: next }))
+  )
+)
+
+(define-public (confirm-g-receiver)
+  (begin
+    (asserts! (is-eq (some contract-caller) (var-get next-g-receiver)) ERR-NOT-PROPOSED)
+    (var-set g-receiver contract-caller)
+    (var-set next-g-receiver none)
+    (ok (print { type: "confirm-g-receiver", g-receiver: contract-caller }))
+  )
+)
+
+(define-public (propose-faktory (next principal))
+  (begin
+    (asserts! (is-eq contract-caller (var-get faktory)) ERR-TOKEN-NOT-AUTH)
+    (var-set next-faktory (if (is-eq next contract-caller) none (some next)))
+    (ok (print { type: "propose-faktory", from: contract-caller, next: next }))
+  )
+)
+
+(define-public (confirm-faktory)
+  (begin
+    (asserts! (is-eq (some contract-caller) (var-get next-faktory)) ERR-NOT-PROPOSED)
+    (var-set faktory contract-caller)
+    (var-set next-faktory none)
+    (ok (print { type: "confirm-faktory", faktory: contract-caller }))
+  )
+)
+
+(define-read-only (get-fee-addresses)
+  {
+    fee-receiver: (var-get fee-receiver),
+    next-fee-receiver: (var-get next-fee-receiver),
+    g-receiver: (var-get g-receiver),
+    next-g-receiver: (var-get next-g-receiver),
+    faktory: (var-get faktory),
+    next-faktory: (var-get next-faktory),
+  }
+)

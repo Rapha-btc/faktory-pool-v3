@@ -622,6 +622,52 @@
   )
 )
 
+;; canonical bonus code: register-canonical-dex lists a launch only if its
+;; bonus contract's code hash equals this one
+(define-data-var bonus-hash (optional (buff 32)) none)
+
+(define-public (set-bonus-hash (new-hash (buff 32)))
+  (begin
+    (asserts! (is-eq tx-sender (var-get admin)) ERR_NOT_AUTHORIZED)
+    (var-set bonus-hash (some new-hash))
+    (ok (print {
+      action: "set-bonus-hash",
+      bonus-hash: new-hash,
+    }))
+  )
+)
+
+(define-read-only (get-bonus-hash)
+  (var-get bonus-hash)
+)
+
+;; called by a dex from its deployment (tx-sender = admin): registers the
+;; launch only if its bonus contract's code hash is the canonical one
+(define-public (register-canonical-dex
+    (dex-contract principal)
+    (pre-contract principal)
+    (bonus-contract principal)
+    (x-token principal)
+    (y-token principal)
+    (x-target uint)
+    (y-supply uint)
+    (price-per-seat (optional uint))
+    (tokens-per-seat (optional uint))
+    (creation-height uint)
+  )
+  (begin
+    (asserts!
+      (is-eq (var-get bonus-hash)
+        (some (unwrap! (contract-hash? bonus-contract) ERR_NOT_CANONICAL))
+      )
+      ERR_NOT_CANONICAL
+    )
+    (register-dex dex-contract pre-contract (some bonus-contract) x-token y-token
+      x-target y-supply price-per-seat tokens-per-seat creation-height
+    )
+  )
+)
+
 (define-public (edit-dex
     (dex-id uint)
     (dex-contract principal)
