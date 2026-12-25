@@ -3,8 +3,11 @@
     ;; Graduation seeds tkn-faktory-pool-v3 (a faktory-pool-v3 fork only the
     ;; dex set on it can open).
 
-    (impl-trait 'SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.faktory-dex-trait-v2.dex-trait)
-    (use-trait faktory-token 'SP3XXMS38VTAWTVPE5682XSBFXPTH7XCPEBTX8AN2.faktory-trait-v1.sip-010-trait) 
+    (impl-trait 'SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.faktory-dex-trait-v3.dex-trait)
+    (use-trait token-trait 'SP3XXMS38VTAWTVPE5682XSBFXPTH7XCPEBTX8AN2.faktory-trait-v1.sip-010-trait) 
+    (use-trait pre-trait 'SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.faktory-dex-trait-v3.pre-trait)
+    (use-trait pool-trait 'SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.faktory-dex-trait-v3.pool-trait)
+    (use-trait bonus-trait 'SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.faktory-dex-trait-v3.bonus-trait)
     
     (define-constant ERR-MARKET-CLOSED (err u1001))
     (define-constant ERR-STX-NON-POSITIVE (err u1002))
@@ -15,6 +18,7 @@
     (define-constant ERR-AMOUNT-TOO-HIGH (err u1007))
     (define-constant ERR-AMOUNT-TOO-LOW (err u1008)) 
     (define-constant ERR-TOKEN-NOT-AUTH (err u401))
+    (define-constant ERR-WRONG-LAUNCH (err u1010))
     
   
 ;; Fee addresses: each moves only by propose (current address) + confirm (next
@@ -26,9 +30,36 @@
 (define-data-var faktory principal 'SMH8FRN30ERW1SX26NJTJCKTDR3H27NRJ6W75WQE)
 (define-data-var next-faktory (optional principal) none)
 (define-constant ERR-NOT-PROPOSED (err u1009))
-    (define-constant ORIGINATOR 'SP3XR4HHP86NWWHV18VG409S6V45VTMHRH3N39FBK) ;; param
-    (define-constant DEX-TOKEN .tkn-faktory-v3) ;; param
-    (define-constant TOKEN_NAME "TKN") ;; param
+    ;; the launch's pre, pool and bonus: set once by init-dex (no params)
+    (define-constant DEPLOYER tx-sender)
+    (define-constant SAINT 'SP000000000000000000002Q6VF78)
+    (define-data-var token-contract principal SAINT)
+    (define-data-var token-name (string-ascii 128) "")
+    (define-data-var pre-contract principal SAINT)
+    (define-data-var pool-contract principal SAINT)
+    (define-data-var bonus-contract principal SAINT)
+
+    ;; called once by the token, from its deployment (tx-sender = deployer,
+    ;; contract-caller = the token). The dex then sets itself on its pool, pre
+    ;; and bonus (each stores its caller, this dex): nobody types the dex address
+    (define-public (init-dex (name (string-ascii 128)) (originator principal)
+                             (pre <pre-trait>) (pool <pool-trait>) (bonus <bonus-trait>))
+      (let ((token contract-caller))
+        (asserts! (is-eq tx-sender DEPLOYER) ERR-TOKEN-NOT-AUTH)
+        (asserts! (not (is-eq token tx-sender)) ERR-TOKEN-NOT-AUTH)
+        (asserts! (is-eq (var-get pre-contract) SAINT) ERR-TOKEN-NOT-AUTH)
+        (asserts! (not (is-eq (contract-of pre) SAINT)) ERR-WRONG-LAUNCH)
+        (var-set token-contract token)
+        (var-set token-name name)
+        (var-set pre-contract (contract-of pre))
+        (var-set pool-contract (contract-of pool))
+        (var-set bonus-contract (contract-of bonus))
+        (try! (contract-call? pool set-dex))
+        (try! (contract-call? pre init-pre token name))
+        (try! (contract-call? bonus init-bonus token name originator))
+        (print { type: "init-dex", token: token, token-name: name, originator: originator,
+                 pre: (contract-of pre), pool: (contract-of pool), bonus: (contract-of bonus) })
+        (ok true)))
     (define-constant SBTC 'SM3VDXK3WZZSA84XXFKAFAF15NNZX32CTSG82JFQ4.sbtc-token)
     (define-constant SBTC_NAME "sbtc-token")
   
@@ -46,10 +77,13 @@
     (define-data-var stx-balance uint u0)
     (define-data-var premium uint u20)
     
-    (define-public (buy (ft <faktory-token>) (ubtc uint))
+    (define-public (buy (ft <token-trait>) (pre <pre-trait>) (pool <pool-trait>) (bonus <bonus-trait>) (ubtc uint))
       (begin
-        (and (not (var-get open)) (try! (open-market)))
-        (asserts! (is-eq DEX-TOKEN (contract-of ft)) ERR-TOKEN-NOT-AUTH)
+        (asserts! (is-eq (var-get pre-contract) (contract-of pre)) ERR-WRONG-LAUNCH)
+        (asserts! (is-eq (var-get pool-contract) (contract-of pool)) ERR-WRONG-LAUNCH)
+        (asserts! (is-eq (var-get bonus-contract) (contract-of bonus)) ERR-WRONG-LAUNCH)
+        (and (not (var-get open)) (try! (open-market pre)))
+        (asserts! (is-eq (var-get token-contract) (contract-of ft)) ERR-TOKEN-NOT-AUTH)
         (asserts! (var-get open) ERR-MARKET-CLOSED)
         (asserts! (>= ubtc u4) ERR-STX-NON-POSITIVE)
         (let (
@@ -72,11 +106,11 @@
           (try! (contract-call? SBTC 
                       transfer (- fee pre-fee) tx-sender (var-get fee-receiver) none))
           (try! (contract-call? SBTC 
-                      transfer pre-fee tx-sender .tkn-pre-faktory-v3 none)) ;; param
-          (try! (contract-call? .tkn-pre-faktory-v3 create-fees-receipt pre-fee)) ;; param
+                      transfer pre-fee tx-sender (contract-of pre) none))
+          (try! (contract-call? pre create-fees-receipt pre-fee))
           (try! (contract-call? SBTC 
                       transfer stx-in tx-sender current-contract none))
-          (try! (as-contract? ((with-ft DEX-TOKEN TOKEN_NAME tokens-out))
+          (try! (as-contract? ((with-ft (var-get token-contract) (var-get token-name) tokens-out))
             (try! (contract-call? ft transfer tokens-out current-contract ft-receiver none))))
           (if (>= new-stx TARGET_STX)
               (let ((premium-amount (/ (* new-ft (var-get premium)) u100))
@@ -87,19 +121,19 @@
                 ;; one allowance for everything graduation sends: the bonus and the
                 ;; pool's tokens, the pool's sBTC and the graduation fee, and the
                 ;; seed LP the pool mints to this dex then locks at SAINT
-                (try! (as-contract? ((with-ft DEX-TOKEN TOKEN_NAME (+ premium-amount amm-amount))
+                (try! (as-contract? ((with-ft (var-get token-contract) (var-get token-name) (+ premium-amount amm-amount))
                                      (with-ft SBTC SBTC_NAME (+ amm-ustx GRAD-FEE))
-                                     (with-ft .tkn-faktory-pool-v3 "lp-sbtc-token" amm-ustx)) ;; param
-                  (try! (contract-call? ft transfer premium-amount current-contract .tkn-bonus-faktory-v3 none)) ;; param
-                  (try! (contract-call? .tkn-faktory-pool-v3 initialize-pool .tkn-faktory-v3 TOKEN_NAME amm-ustx (- amm-amount amm-ustx) "sBTC-TKN lp-token" "sBTC-TKN")) ;; param
+                                     (with-ft (contract-of pool) "lp-sbtc-token" amm-ustx))
+                  (try! (contract-call? ft transfer premium-amount current-contract (contract-of bonus) none))
+                  (try! (contract-call? pool initialize-pool ft (var-get token-name) amm-ustx (- amm-amount amm-ustx)))
                   (try! (contract-call? SBTC transfer GRAD-FEE current-contract (var-get g-receiver) none))))
                 ;; deposit-bonus checks contract-caller = this dex: a plain call
-                (try! (contract-call? .tkn-bonus-faktory-v3 deposit-bonus agent-amount originator-amount)) ;; param
+                (try! (contract-call? bonus deposit-bonus agent-amount originator-amount))
                 (var-set open false)
                 (var-set bonded true)
                 (var-set stx-balance u0)
                 (var-set ft-balance u0)
-                (try! (contract-call? .tkn-pre-faktory-v3 toggle-bonded)) ;; param
+                (try! (contract-call? pre toggle-bonded))
                 (print {type: "buy", ft: (contract-of ft), tokens-out: tokens-out, ustx: ubtc, premium-amount: premium-amount, amm-amount: amm-amount,
                         amm-ustx: amm-ustx,
                         stx-balance: u0, ft-balance: u0,
@@ -141,9 +175,10 @@
              stx-to-grad: stx-to-grad
              })))
     
-    (define-public (sell (ft <faktory-token>) (amount uint))
+    (define-public (sell (ft <token-trait>) (pre <pre-trait>) (amount uint))
       (begin
-        (asserts! (is-eq DEX-TOKEN (contract-of ft)) ERR-TOKEN-NOT-AUTH)
+        (asserts! (is-eq (var-get pre-contract) (contract-of pre)) ERR-WRONG-LAUNCH)
+        (asserts! (is-eq (var-get token-contract) (contract-of ft)) ERR-TOKEN-NOT-AUTH)
         (asserts! (var-get open) ERR-MARKET-CLOSED)
         (asserts! (> amount u0) ERR-FT-NON-POSITIVE)
         (let (
@@ -167,8 +202,8 @@
           (try! (as-contract? ((with-ft SBTC SBTC_NAME (+ stx-to-receiver fee)))
             (try! (contract-call? SBTC transfer stx-to-receiver current-contract stx-receiver none))
             (try! (contract-call? SBTC transfer (- fee pre-fee) current-contract (var-get fee-receiver) none))
-            (try! (contract-call? SBTC transfer pre-fee current-contract .tkn-pre-faktory-v3 none)))) ;; param
-          (try! (contract-call? .tkn-pre-faktory-v3 create-fees-receipt pre-fee)) ;; param
+            (try! (contract-call? SBTC transfer pre-fee current-contract (contract-of pre) none))))
+          (try! (contract-call? pre create-fees-receipt pre-fee))
           (var-set stx-balance new-stx)
           (var-set ft-balance new-ft)
           (print {type: "sell", ft: (contract-of ft), amount: amount, stx-to-receiver: stx-to-receiver, maker: tx-sender,
@@ -208,8 +243,9 @@
     (define-read-only (get-bonded)
       (ok (var-get bonded)))
   
-    (define-public (open-market) 
-      (let ((is-prelaunch-allowing (unwrap-panic (contract-call? .tkn-pre-faktory-v3 is-market-open)))) ;; param
+    (define-public (open-market (pre <pre-trait>))
+      (let ((is-prelaunch-allowing (unwrap-panic (contract-call? pre is-market-open))))
+          (asserts! (is-eq (var-get pre-contract) (contract-of pre)) ERR-WRONG-LAUNCH)
           (asserts! (not (var-get bonded)) ERR-MARKET-CLOSED)
           (asserts! is-prelaunch-allowing ERR-MARKET-CLOSED)
           (var-set open true)
@@ -220,22 +256,7 @@
         (var-set stx-balance DEX-AMOUNT)
         (var-set fak-ustx FAK_STX)
         (var-set ft-balance u80000000000000000)
-        ;; this dex becomes the only caller allowed to open its pool
-        (unwrap-panic (contract-call? .tkn-faktory-pool-v3 set-dex)) ;; param
-        ;; this dex becomes the only caller the pre trusts (fees, bonded)
-        (unwrap-panic (contract-call? .tkn-pre-faktory-v3 init-pre DEX-TOKEN TOKEN_NAME)) ;; param
-        ;; this dex becomes the only caller allowed to deposit the bonus
-        (unwrap-panic (contract-call? .tkn-bonus-faktory-v3 init-bonus DEX-TOKEN TOKEN_NAME ORIGINATOR)) ;; param
-        ;; register this launch (dex, pre, bonus) on core, so the bonus can log;
-        ;; core checks the bonus code hash is the canonical one
-        (unwrap-panic (contract-call? .fakfun-core-v3 register-canonical-dex current-contract
-          .tkn-pre-faktory-v3 .tkn-bonus-faktory-v3 SBTC DEX-TOKEN ;; param
-          TARGET_STX u100000000000000000 (some u69000) (some u1000000000000000)
-          stacks-block-height))
-        ;; list the pool on core: core checks its code hash is the canonical one
-        (unwrap-panic (contract-call? .fakfun-core-v3 register-canonical-pool .tkn-faktory-pool-v3 ;; param
-          "sBTC-TKN lp-token" "sBTC-TKN" SBTC DEX-TOKEN u30 ;; param
-          (some u"https://fak.fun/m/pools/SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.tkn-faktory-pool-v3"))) ;; param
+        ;; the token, deployed last, calls init-dex and registers the launch on core
           (print { 
               type: "faktory-dex-trait-v2", 
               dexContract: current-contract,

@@ -2,37 +2,40 @@
 ;; (a contract-call? cannot target a principal stored in a data-var), so the dex
 ;; has no params and is the same code for every launch.
 
-(use-trait faktory-token 'SP3XXMS38VTAWTVPE5682XSBFXPTH7XCPEBTX8AN2.faktory-trait-v1.sip-010-trait)
+(use-trait token-trait 'SP3XXMS38VTAWTVPE5682XSBFXPTH7XCPEBTX8AN2.faktory-trait-v1.sip-010-trait)
 (use-trait ft-trait 'SP3FBR2AGK5H9QBDH3EEN6DF8EK8JY7RX8QJ5SVTE.sip-010-trait-ft-standard.sip-010-trait)
 
 ;; what the dex calls on the pre
-(define-trait launch-pre-trait
+(define-trait pre-trait
   (
     (create-fees-receipt (uint) (response bool uint))
     (toggle-bonded () (response bool uint))
     (is-market-open () (response bool uint))
+    (init-pre (principal (string-ascii 128)) (response bool uint))
   )
 )
 
-;; what the dex calls on the pool at graduation
-(define-trait launch-pool-trait
+;; what the dex calls on the pool (set-dex at init, initialize-pool at graduation)
+(define-trait pool-trait
   (
-    (initialize-pool (<ft-trait> (string-ascii 128) uint uint (string-ascii 32) (string-ascii 32)) (response bool uint))
+    (set-dex () (response bool uint))
+    (initialize-pool (<ft-trait> (string-ascii 128) uint uint) (response bool uint))
   )
 )
 
-;; what the dex calls on the bonus at graduation
-(define-trait launch-bonus-trait
+;; what the dex calls on the bonus (init-bonus at init, deposit-bonus at graduation)
+(define-trait bonus-trait
   (
+    (init-bonus (principal (string-ascii 128) principal) (response bool uint))
     (deposit-bonus (uint uint) (response bool uint))
   )
 )
 
 (define-trait dex-trait
   (
-    (buy (<faktory-token> <launch-pre-trait> <launch-pool-trait> <launch-bonus-trait> uint) (response uint uint))
+    (buy (<token-trait> <pre-trait> <pool-trait> <bonus-trait> uint) (response uint uint))
 
-    (sell (<faktory-token> <launch-pre-trait> uint) (response uint uint))
+    (sell (<token-trait> <pre-trait> uint) (response uint uint))
 
     (get-open () (response bool uint))
     (get-bonded () (response bool uint))

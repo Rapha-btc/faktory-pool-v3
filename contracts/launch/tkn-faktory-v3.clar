@@ -99,6 +99,21 @@
     ;; ft distribution
     (try! (ft-mint? TKN (/ (* MAX u80) u100) .tkn-faktory-dex-v3)) ;; param
     (try! (ft-mint? TKN (/ (* MAX u20) u100) .tkn-pre-faktory-v3)) ;; param
+    ;; the dex sets itself on its pool, pre and bonus
+    (unwrap-panic (contract-call? .tkn-faktory-dex-v3 init-dex "TKN" ;; param
+      'SP3XR4HHP86NWWHV18VG409S6V45VTMHRH3N39FBK ;; param
+      .tkn-pre-faktory-v3 .tkn-faktory-pool-v3 .tkn-bonus-faktory-v3)) ;; param
+    ;; register the launch (dex, pre, bonus) on core: core checks the bonus code hash
+    (unwrap-panic (contract-call? .fakfun-core-v3 register-canonical-dex .tkn-faktory-dex-v3 ;; param
+      .tkn-pre-faktory-v3 .tkn-bonus-faktory-v3 ;; param
+      'SM3VDXK3WZZSA84XXFKAFAF15NNZX32CTSG82JFQ4.sbtc-token current-contract
+      u21000000 u100000000000000000 (some u69000) (some u1000000000000000)
+      stacks-block-height))
+    ;; list the pool on core: core checks its code hash
+    (unwrap-panic (contract-call? .fakfun-core-v3 register-canonical-pool .tkn-faktory-pool-v3 ;; param
+      "sBTC-TOKEN lp-token" "sBTC-TOKEN"
+      'SM3VDXK3WZZSA84XXFKAFAF15NNZX32CTSG82JFQ4.sbtc-token current-contract u30
+      (some u"https://fak.fun/m/pools/SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.tkn-faktory-pool-v3"))) ;; param
 
     (print { 
         type: "faktory-trait-v1", 

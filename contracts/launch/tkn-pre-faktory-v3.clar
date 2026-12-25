@@ -93,7 +93,8 @@
             (var-set dex-dao contract-caller)
             (var-set token-dao token)
             (var-set token-name name)
-            (ok (print { type: "init-pre", dex: contract-caller, token: token, token-name: name }))))
+            (print { type: "init-pre", dex: contract-caller, token: token, token-name: name })
+            (ok true)))
 
         (define-data-var target-owner principal 'SP000000000000000000002Q6VF78)
       

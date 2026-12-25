@@ -25,8 +25,9 @@
 (define-data-var next-fee-to (optional principal) none)
 
 (define-fungible-token lp-sbtc-token)
-(define-data-var lp-name (string-ascii 32) "")
-(define-data-var lp-symbol (string-ascii 32) "")
+;; same LP name and symbol in every launch pool: each pool is its own contract
+(define-constant LP_NAME "sBTC-TOKEN lp-token")
+(define-constant LP_SYMBOL "sBTC-TOKEN")
 (define-data-var token-uri (optional (string-utf8 256)) none)
 (define-data-var pool-opened bool false)
 (define-data-var gated bool true)
@@ -66,11 +67,11 @@
 )
 
 (define-read-only (get-name)
-  (ok (var-get lp-name))
+  (ok LP_NAME)
 )
 
 (define-read-only (get-symbol)
-  (ok (var-get lp-symbol))
+  (ok LP_SYMBOL)
 )
 
 (define-read-only (get-decimals)
@@ -353,8 +354,6 @@
     (asset (string-ascii 128))
     (seed uint)
     (extra-token uint)
-    (name (string-ascii 32))
-    (symbol (string-ascii 32))
   )
   (begin
     (asserts! (is-eq (some contract-caller) (var-get dex)) ERR_UNAUTHORIZED)
@@ -367,8 +366,6 @@
     (var-set pool-opened true)
     (var-set token-contract (contract-of token))
     (var-set token-asset asset)
-    (var-set lp-name name)
-    (var-set lp-symbol symbol)
     (try! (add-liquidity token seed seed seed))
 
     (try! (ft-transfer? lp-sbtc-token seed tx-sender SAINT))
@@ -498,7 +495,8 @@
     (asserts! (not (is-eq contract-caller tx-sender)) ERR_UNAUTHORIZED)
     (asserts! (is-none (var-get dex)) ERR_UNAUTHORIZED)
     (var-set dex (some contract-caller))
-    (ok (print { type: "set-dex", dex: contract-caller }))
+    (print { type: "set-dex", dex: contract-caller })
+    (ok true)
   )
 )
 

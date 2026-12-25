@@ -41,7 +41,8 @@
           (var-set token-dao token)
           (var-set token-name name)
           (var-set originator creator)
-          (ok (print { type: "init-bonus", dex: contract-caller, token: token, token-name: name, originator: creator }))
+          (print { type: "init-bonus", dex: contract-caller, token: token, token-name: name, originator: creator })
+          (ok true)
         )
       )
 
