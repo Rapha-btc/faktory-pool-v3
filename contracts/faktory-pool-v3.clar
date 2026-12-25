@@ -346,7 +346,8 @@
   (ok (get-reserves-quote))
 )
 
-(define-public (initialize-pool
+;; the admin opens this pool directly (not a token launch)
+(define-public (initialize-pool-direct
     (token <ft-trait>)
     (asset (string-ascii 128))
     (seed uint)
@@ -499,4 +500,20 @@
     fee-to: (var-get fee-to),
     next-fee-to: (var-get next-fee-to),
   }
+)
+
+;; no dex opens this pool (the admin does, with initialize-pool-direct):
+;; set-dex and initialize-pool are here only so the pool matches the launch
+;; pool-trait core-v3 takes in execute. They do nothing.
+(define-public (set-dex)
+  (ok true)
+)
+
+(define-public (initialize-pool
+    (token <ft-trait>)
+    (asset (string-ascii 128))
+    (seed uint)
+    (extra-token uint)
+  )
+  (ok true)
 )

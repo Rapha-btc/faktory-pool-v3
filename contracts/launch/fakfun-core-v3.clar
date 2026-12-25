@@ -14,52 +14,10 @@
 (define-constant OP_LOOKUP_RESERVES 0x04)
 
 (use-trait ft-trait 'SP3FBR2AGK5H9QBDH3EEN6DF8EK8JY7RX8QJ5SVTE.sip-010-trait-ft-standard.sip-010-trait)
-(define-trait pool-trait (
-  (buy
-    (<ft-trait> uint uint)
-    (response {
-      amount-in: uint,
-      in-after-rebate: uint,
-      amount-out: uint,
-      fee: uint,
-    } uint)
-  )
-  (sell
-    (<ft-trait> uint uint)
-    (response {
-      amount-in: uint,
-      in-after-rebate: uint,
-      amount-out: uint,
-      fee: uint,
-    } uint)
-  )
-  (add-liquidity
-    (<ft-trait> uint uint uint)
-    (response {
-      sbtc: uint,
-      token: uint,
-      lp: uint,
-    } uint)
-  )
-  (remove-liquidity
-    (<ft-trait> uint uint uint)
-    (response {
-      sbtc: uint,
-      token: uint,
-      lp: uint,
-    } uint)
-  )
-  (get-reserves
-    ()
-    (response {
-      sbtc: uint,
-      token: uint,
-      lp-supply: uint,
-    } uint)
-  )
-))
-(use-trait dex-trait 'SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.faktory-dex-trait-v2.dex-trait)
-(use-trait pre-trait 'SP29D6YMDNAKN1P045T6Z817RTE1AC0JAA99WAX2B.prelaunch-faktory-trait.prelaunch-trait)
+(use-trait pool-trait 'SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.faktory-dex-trait-v3.pool-trait)
+(use-trait dex-trait 'SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.faktory-dex-trait-v3.dex-trait)
+(use-trait bonus-trait 'SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.faktory-dex-trait-v3.bonus-trait)
+(use-trait pre-trait 'SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.faktory-dex-trait-v3.pre-trait)
 (use-trait token-trait 'SP3XXMS38VTAWTVPE5682XSBFXPTH7XCPEBTX8AN2.faktory-trait-v1.sip-010-trait)
 
 (define-data-var admin principal tx-sender)
@@ -734,6 +692,9 @@
 (define-public (place-order
     (dex <dex-trait>)
     (token <token-trait>)
+    (pre <pre-trait>)
+    (pool <pool-trait>)
+    (bonus <bonus-trait>)
     (amount uint)
     (opcode (optional (buff 16)))
   )
@@ -750,7 +711,7 @@
     (match dex-info
       info (begin
         (if (is-eq operation OP_SWAP_A_TO_B)
-          (let ((tokens-out (try! (contract-call? dex buy token amount))))
+          (let ((tokens-out (try! (contract-call? dex buy token pre pool bonus amount))))
             (print {
               type: "buy",
               sender: sender,
@@ -766,7 +727,7 @@
             (ok tokens-out)
           )
           (if (is-eq operation OP_SWAP_B_TO_A)
-            (let ((ubtc-out (try! (contract-call? dex sell token amount))))
+            (let ((ubtc-out (try! (contract-call? dex sell token pre amount))))
               (print {
                 type: "sell",
                 sender: sender,

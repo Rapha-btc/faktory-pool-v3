@@ -5,9 +5,14 @@
 (use-trait token-trait 'SP3XXMS38VTAWTVPE5682XSBFXPTH7XCPEBTX8AN2.faktory-trait-v1.sip-010-trait)
 (use-trait ft-trait 'SP3FBR2AGK5H9QBDH3EEN6DF8EK8JY7RX8QJ5SVTE.sip-010-trait-ft-standard.sip-010-trait)
 
-;; what the dex calls on the pre
+;; the pre: what core calls (seats, refund, claim, airdrop) and what the dex calls
 (define-trait pre-trait
   (
+    (buy-up-to (uint (optional principal)) (response uint uint))
+    (refund ((optional principal)) (response uint uint))
+    (claim (<token-trait>) (response uint uint))
+    (claim-on-behalf (<token-trait> principal) (response uint uint))
+    (trigger-fee-airdrop () (response uint uint))
     (create-fees-receipt (uint) (response bool uint))
     (toggle-bonded () (response bool uint))
     (is-market-open () (response bool uint))
@@ -15,9 +20,15 @@
   )
 )
 
-;; what the dex calls on the pool (set-dex at init, initialize-pool at graduation)
+;; the launch pool: core's pool functions (same signatures as core-v3's pool-trait)
+;; plus what the dex calls (set-dex at init, initialize-pool at graduation)
 (define-trait pool-trait
   (
+    (buy (<ft-trait> uint uint) (response { amount-in: uint, in-after-rebate: uint, amount-out: uint, fee: uint } uint))
+    (sell (<ft-trait> uint uint) (response { amount-in: uint, in-after-rebate: uint, amount-out: uint, fee: uint } uint))
+    (add-liquidity (<ft-trait> uint uint uint) (response { sbtc: uint, token: uint, lp: uint } uint))
+    (remove-liquidity (<ft-trait> uint uint uint) (response { sbtc: uint, token: uint, lp: uint } uint))
+    (get-reserves () (response { sbtc: uint, token: uint, lp-supply: uint } uint))
     (set-dex () (response bool uint))
     (initialize-pool (<ft-trait> (string-ascii 128) uint uint) (response bool uint))
   )
