@@ -172,7 +172,7 @@
 )
 
 ;; canonical pool code: only a pool whose code hash equals this one can be
-;; listed by register-canonical-pool
+;; listed by register-canonical-launch
 (define-constant ERR_NOT_CANONICAL (err u1011))
 (define-data-var pool-hash (optional (buff 32)) none)
 
@@ -191,29 +191,6 @@
   (var-get pool-hash)
 )
 
-;; called by a dex from its deployment (tx-sender = admin): lists its pool
-;; only if the pool's code hash is the canonical one
-(define-public (register-canonical-pool
-    (pool-contract <pool-trait>)
-    (name (string-ascii 64))
-    (symbol (string-ascii 32))
-    (x-token principal)
-    (y-token principal)
-    (lp-fee uint)
-    (pool-uri (optional (string-utf8 256)))
-  )
-  (begin
-    (asserts!
-      (is-eq (var-get pool-hash)
-        (some (unwrap! (contract-hash? (contract-of pool-contract)) ERR_NOT_CANONICAL))
-      )
-      ERR_NOT_CANONICAL
-    )
-    (register-pool pool-contract name symbol x-token y-token stacks-block-height
-      lp-fee pool-uri
-    )
-  )
-)
 
 (define-public (edit-pool
     (pool-id uint)
@@ -580,7 +557,7 @@
   )
 )
 
-;; canonical bonus code: register-canonical-dex lists a launch only if its
+;; canonical bonus code: register-canonical-launch lists a launch only if its
 ;; bonus contract's code hash equals this one
 (define-data-var bonus-hash (optional (buff 32)) none)
 
@@ -599,30 +576,82 @@
   (var-get bonus-hash)
 )
 
-;; called by a dex from its deployment (tx-sender = admin): registers the
-;; launch only if its bonus contract's code hash is the canonical one
-(define-public (register-canonical-dex
+;; canonical dex code, checked by register-canonical-launch like the bonus
+(define-data-var dex-hash (optional (buff 32)) none)
+
+(define-public (set-dex-hash (new-hash (buff 32)))
+  (begin
+    (asserts! (is-eq tx-sender (var-get admin)) ERR_NOT_AUTHORIZED)
+    (var-set dex-hash (some new-hash))
+    (ok (print {
+      action: "set-dex-hash",
+      dex-hash: new-hash,
+    }))
+  )
+)
+
+(define-read-only (get-dex-hash)
+  (var-get dex-hash)
+)
+
+;; canonical pre code, checked by register-canonical-launch like the bonus
+(define-data-var pre-hash (optional (buff 32)) none)
+
+(define-public (set-pre-hash (new-hash (buff 32)))
+  (begin
+    (asserts! (is-eq tx-sender (var-get admin)) ERR_NOT_AUTHORIZED)
+    (var-set pre-hash (some new-hash))
+    (ok (print {
+      action: "set-pre-hash",
+      pre-hash: new-hash,
+    }))
+  )
+)
+
+(define-read-only (get-pre-hash)
+  (var-get pre-hash)
+)
+
+;; called by the token from its deployment (tx-sender = admin): registers the
+;; launch (dex) and lists its pool, only if the dex, pre, bonus and pool code
+;; hashes are the canonical ones
+(define-public (register-canonical-launch
     (dex-contract principal)
     (pre-contract principal)
     (bonus-contract principal)
+    (pool-contract <pool-trait>)
     (x-token principal)
     (y-token principal)
     (x-target uint)
     (y-supply uint)
     (price-per-seat (optional uint))
     (tokens-per-seat (optional uint))
-    (creation-height uint)
+    (name (string-ascii 64))
+    (symbol (string-ascii 32))
+    (lp-fee uint)
+    (pool-uri (optional (string-utf8 256)))
   )
   (begin
-    (asserts!
-      (is-eq (var-get bonus-hash)
-        (some (unwrap! (contract-hash? bonus-contract) ERR_NOT_CANONICAL))
-      )
-      ERR_NOT_CANONICAL
-    )
-    (register-dex dex-contract pre-contract (some bonus-contract) x-token y-token
-      x-target y-supply price-per-seat tokens-per-seat creation-height
-    )
+    (asserts! (is-canonical (var-get dex-hash) dex-contract) ERR_NOT_CANONICAL)
+    (asserts! (is-canonical (var-get pre-hash) pre-contract) ERR_NOT_CANONICAL)
+    (asserts! (is-canonical (var-get bonus-hash) bonus-contract) ERR_NOT_CANONICAL)
+    (asserts! (is-canonical (var-get pool-hash) (contract-of pool-contract)) ERR_NOT_CANONICAL)
+    (ok {
+      dex-id: (try! (register-dex dex-contract pre-contract (some bonus-contract) x-token y-token
+        x-target y-supply price-per-seat tokens-per-seat stacks-block-height
+      )),
+      pool-id: (try! (register-pool pool-contract name symbol x-token y-token stacks-block-height
+        lp-fee pool-uri
+      )),
+    })
+  )
+)
+
+;; true if `contract`'s code hash is the canonical `hash` (none = not set: false)
+(define-private (is-canonical (hash (optional (buff 32))) (contract principal))
+  (match (contract-hash? contract)
+    h (is-eq hash (some h))
+    e false
   )
 )
 
