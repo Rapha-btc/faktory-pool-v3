@@ -2,36 +2,52 @@
 
 One fak.fun launch on Clarity 7, graduating into a faktory-pool-v3 pool, plus
 `fakfun-core-v3`. `reference/` holds the live set (rendered with ticker TKN) and the
-on-chain `fakfun-core-v2`, for diffing. Lines marked `;; param` are filled per launch.
+on-chain `fakfun-core-v2`, for diffing.
+
+The token is the only contract with params (lines marked `;; param`). Pre, bonus, pool
+and dex are the same bytes for every launch, and core-v3 checks all four code hashes.
 
 | v3 file | from | what changed |
 |---|---|---|
-| `fakfun-core-v3.clar` | `fakfun-core-v2` | admin by propose + confirm; pool trait = pool v3 shape (`buy`, `sell`, `add-liquidity`, `remove-liquidity`, `get-reserves`); `execute` takes token + 2 limits and prints them; `set-pool-hash` / `register-canonical-pool` and `set-bonus-hash` / `register-canonical-dex` list a launch only if its pool / bonus code hash is the canonical one |
-| `tkn-faktory-v3.clar` | `tkn-faktory` | Clarity 7; mints to the v3 dex and pre |
-| `tkn-pre-faktory-v3.clar` | `tkn-pre-faktory` | `as-contract?` with exact allowances; `faktory1` / `faktory2` move by propose + confirm |
-| `tkn-bonus-faktory-v3.clar` | `tkn-bonus-faktory` | no params (byte-identical): dex, token, token name and originator set once by the dex (`init-bonus`); `faktory` moves by propose + confirm; core logs best effort |
-| `tkn-faktory-pool-v3.clar` | `faktory-pool-v3` | no params (byte-identical): `initialize-pool` callable only by the dex, which sets itself once (`set-dex`); no 1-unit asset probe |
-| `tkn-faktory-dex-v3.clar` | `tkn-faktory-dex` | `as-contract?` graduation opens the pool with the curve's sats and tokens; `fee-receiver` / `g-receiver` / `faktory` move by propose + confirm; boot sets itself on pool and bonus, registers the launch and lists the pool on core |
+| `faktory-dex-trait-v3.clar` | `faktory-dex-trait-v2` | `buy` takes token, pre, pool, bonus; `sell` takes token, pre. `pre-trait` = what core and the dex call on the pre; `pool-trait` = core's pool functions (`buy`, `sell`, `add-liquidity`, `remove-liquidity`, `get-reserves`) plus `set-dex` and `initialize-pool` |
+| `fakfun-core-v3.clar` | `fakfun-core-v2` | admin by propose + confirm; uses the trait v3 `pool-trait` and `pre-trait`; `execute` takes token + 2 limits and prints them; `place-order` passes pre, pool, bonus to the dex; `register-canonical-launch` checks the dex, pre, bonus and pool code hashes (`set-dex-hash`, `set-pre-hash`, `set-bonus-hash`, `set-pool-hash`), then `register-dex` + `register-pool` |
+| `tkn-faktory-v3.clar` | `tkn-faktory` | Clarity 7; deployed last: mints to the dex and pre, calls `init-dex`, then `register-canonical-launch` |
+| `tkn-pre-faktory-v3.clar` | `tkn-pre-faktory` | no params: token, token name and dex set once by the dex (`init-pre`); `as-contract?` with exact allowances; `faktory1` / `faktory2` move by propose + confirm |
+| `tkn-bonus-faktory-v3.clar` | `tkn-bonus-faktory` | no params: dex, token, token name and originator set once by the dex (`init-bonus`); `faktory` moves by propose + confirm; core logs best effort |
+| `tkn-faktory-pool-v3.clar` | `faktory-pool-v3` | no params: `initialize-pool` callable only by the dex, which sets itself once (`set-dex`); LP name / symbol are constants (`sBTC-TOKEN lp-token` / `sBTC-TOKEN`); no 1-unit asset probe |
+| `tkn-faktory-dex-v3.clar` | `tkn-faktory-dex` | no params: `init-dex` (called by the token) stores token, token name, pre, pool, bonus and sets the dex on them (`set-dex`, `init-pre`, `init-bonus`); `buy` / `sell` / `open-market` check the trait arguments against them; `as-contract?` graduation; `fee-receiver` / `g-receiver` / `faktory` move by propose + confirm |
 
-## Dex boot (at deployment, tx-sender = admin SPV9K21)
+The generic pool (`contracts/faktory-pool-v3.clar`, e.g. MIA) is opened by its admin
+with `initialize-pool-direct`; its `set-dex` and `initialize-pool` do nothing and exist
+only so it matches the trait v3 `pool-trait` core-v3 takes.
 
-1. `set-dex` on its pool: the dex becomes the only caller that can open it
-2. `init-bonus` on its bonus: token, token name, originator
-3. `register-canonical-dex` on core: checks the bonus code hash, then `register-dex`
-4. `register-canonical-pool` on core: checks the pool code hash, then `register-pool`
+## Token boot (at deployment, tx-sender = admin SPV9K21)
 
-Any failure aborts the dex deployment, so no dex exists without its pool and bonus
-set and listed. The backend no longer sends `register-dex` / `register-pool`.
+1. mint 80% to the dex, 20% to the pre
+2. `init-dex` on the dex, which then calls `set-dex` on the pool, `init-pre` on the pre
+   and `init-bonus` on the bonus (each stores the dex as its caller)
+3. `register-canonical-launch` on core: checks the 4 code hashes, then `register-dex`
+   and `register-pool`
+
+`unwrap-panic` everywhere: any failure aborts the token deployment, so no launch
+exists half set. The backend no longer sends `register-dex` / `register-pool`.
 
 ## Deploy order
 
-Once: `fakfun-core-v3`, then admin `set-pool-hash` and `set-bonus-hash` (canonical
-deployed bytes). Per launch: pre, token, bonus, pool, dex (same order as today).
-All references are `.name`, so the deployer is SPV9K21.
+Once: `faktory-dex-trait-v3`, `fakfun-core-v3`, then admin `set-dex-hash`,
+`set-pre-hash`, `set-bonus-hash`, `set-pool-hash` (canonical deployed bytes).
+Per launch: pre, bonus, pool, dex (identical), then the token. All references are
+`.name`, so the deployer is SPV9K21.
 
 ## Status
 
-- `clarinet check`: types pass; the local run stops at the dex boot because no hash is set
-- stxer launch test not rerun on this version (last 59/59 was before the dex boot)
-- BE generators for the v3 set not written yet
-- Smart routers still need `approve-caller` on each pool; core-v3 is pre-approved at init
+- `clarinet check`: types pass; the local run stops at the token boot because no hash
+  is set (passes with the hash check forced true). The repo-level check needs
+  `faktory-dex-trait-v3` deployed (the pools `impl-trait` it)
+- stxer mainnet fork, full launch on this version: 79/79 pass,
+  https://stxer.xyz/simulations/mainnet/cc2b3c35e28551f0a5f6827cb3ccf363 (deploy in
+  order with the 4 hashes, token boot, no init replay, non-admin / non-canonical
+  registration refused, fake pre / pool refused, 20 seats, curve buy + sell,
+  graduation, pool trades via core `execute` and a wallet, claim, fee airdrop)
+- BE generators for the v3 set not written yet; routers, frontend and backend must
+  call `buy` / `sell` / `place-order` with the extra trait arguments

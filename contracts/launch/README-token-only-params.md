@@ -1,5 +1,7 @@
 # Next: every param in the token (byte-identical dex and pre)
 
+**Status: done** (see README-launch-v3.md). Kept as the design note.
+
 Goal: the token is the only contract of a launch with params (its ticker is in
 `define-fungible-token`, so it can never be byte-identical). Pre, bonus, pool and dex
 become the same bytes for every launch, and core-v3 checks all four code hashes.
