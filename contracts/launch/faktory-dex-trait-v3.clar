@@ -44,6 +44,8 @@
 
 (define-trait dex-trait
   (
+    (init-dex (principal (string-ascii 128) principal <pre-trait> <pool-trait> <bonus-trait>) (response bool uint))
+
     (buy (<token-trait> <pre-trait> <pool-trait> <bonus-trait> uint) (response uint uint))
 
     (sell (<token-trait> <pre-trait> uint) (response uint uint))

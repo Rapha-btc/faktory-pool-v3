@@ -39,13 +39,15 @@
     (define-data-var pool-contract principal SAINT)
     (define-data-var bonus-contract principal SAINT)
 
-    ;; called once by the token, from its deployment (tx-sender = deployer,
-    ;; contract-caller = the token). The dex then sets itself on its pool, pre
-    ;; and bonus (each stores its caller, this dex): nobody types the dex address
-    (define-public (init-dex (name (string-ascii 128)) (originator principal)
+    ;; called once by core register-canonical-launch, from the token's deployment
+    ;; (tx-sender = deployer, contract-caller = core, token = core's caller), with
+    ;; the same pre, pool and bonus core hash-checked. The dex then sets itself on
+    ;; its pool, pre and bonus (each stores its caller, this dex)
+    (define-public (init-dex (token principal) (name (string-ascii 128)) (originator principal)
                              (pre <pre-trait>) (pool <pool-trait>) (bonus <bonus-trait>))
-      (let ((token contract-caller))
+      (begin
         (asserts! (is-eq tx-sender DEPLOYER) ERR-TOKEN-NOT-AUTH)
+        (asserts! (is-eq contract-caller .fakfun-core-v3) ERR-TOKEN-NOT-AUTH)
         (asserts! (not (is-eq token tx-sender)) ERR-TOKEN-NOT-AUTH)
         (asserts! (is-eq (var-get pre-contract) SAINT) ERR-TOKEN-NOT-AUTH)
         (asserts! (not (is-eq (contract-of pre) SAINT)) ERR-WRONG-LAUNCH)
@@ -256,7 +258,7 @@
         (var-set stx-balance DEX-AMOUNT)
         (var-set fak-ustx FAK_STX)
         (var-set ft-balance u80000000000000000)
-        ;; the token, deployed last, calls init-dex and registers the launch on core
+        ;; the token, deployed last, registers the launch on core, which calls init-dex
           (print { 
               type: "faktory-dex-trait-v2", 
               dexContract: current-contract,

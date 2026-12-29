@@ -616,10 +616,12 @@
 ;; launch (dex) and lists its pool, only if the dex, pre, bonus and pool code
 ;; hashes are the canonical ones
 (define-public (register-canonical-launch
-    (dex-contract principal)
-    (pre-contract principal)
-    (bonus-contract principal)
-    (pool-contract <pool-trait>)
+    (dex <dex-trait>)
+    (pre <pre-trait>)
+    (bonus <bonus-trait>)
+    (pool <pool-trait>)
+    (token-name (string-ascii 128))
+    (originator principal)
     (x-token principal)
     (y-token principal)
     (x-target uint)
@@ -631,16 +633,23 @@
     (lp-fee uint)
     (pool-uri (optional (string-utf8 256)))
   )
-  (begin
+  (let (
+      (dex-contract (contract-of dex))
+      (pre-contract (contract-of pre))
+      (bonus-contract (contract-of bonus))
+    )
     (asserts! (is-canonical (var-get dex-hash) dex-contract) ERR_NOT_CANONICAL)
     (asserts! (is-canonical (var-get pre-hash) pre-contract) ERR_NOT_CANONICAL)
     (asserts! (is-canonical (var-get bonus-hash) bonus-contract) ERR_NOT_CANONICAL)
-    (asserts! (is-canonical (var-get pool-hash) (contract-of pool-contract)) ERR_NOT_CANONICAL)
+    (asserts! (is-canonical (var-get pool-hash) (contract-of pool)) ERR_NOT_CANONICAL)
+    ;; wire the dex with the same pre, pool and bonus just hash-checked; the
+    ;; token is our caller (it registers from its deployment)
+    (try! (contract-call? dex init-dex contract-caller token-name originator pre pool bonus))
     (ok {
       dex-id: (try! (register-dex dex-contract pre-contract (some bonus-contract) x-token y-token
         x-target y-supply price-per-seat tokens-per-seat stacks-block-height
       )),
-      pool-id: (try! (register-pool pool-contract name symbol x-token y-token stacks-block-height
+      pool-id: (try! (register-pool pool name symbol x-token y-token stacks-block-height
         lp-fee pool-uri
       )),
     })

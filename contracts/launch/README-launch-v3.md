@@ -10,12 +10,12 @@ and dex are the same bytes for every launch, and core-v3 checks all four code ha
 | v3 file | from | what changed |
 |---|---|---|
 | `faktory-dex-trait-v3.clar` | `faktory-dex-trait-v2` | `buy` takes token, pre, pool, bonus; `sell` takes token, pre. `pre-trait` = what core and the dex call on the pre; `pool-trait` = core's pool functions (`buy`, `sell`, `add-liquidity`, `remove-liquidity`, `get-reserves`) plus `set-dex` and `initialize-pool` |
-| `fakfun-core-v3.clar` | `fakfun-core-v2` | admin by propose + confirm; uses the trait v3 `pool-trait` and `pre-trait`; `execute` takes token + 2 limits and prints them; `place-order` passes pre, pool, bonus to the dex; `register-canonical-launch` checks the dex, pre, bonus and pool code hashes (`set-dex-hash`, `set-pre-hash`, `set-bonus-hash`, `set-pool-hash`), then `register-dex` + `register-pool` |
-| `tkn-faktory-v3.clar` | `tkn-faktory` | Clarity 7; deployed last: mints to the dex and pre, calls `init-dex`, then `register-canonical-launch` |
+| `fakfun-core-v3.clar` | `fakfun-core-v2` | admin by propose + confirm; uses the trait v3 `pool-trait` and `pre-trait`; `execute` takes token + 2 limits and prints them; `place-order` passes pre, pool, bonus to the dex; `register-canonical-launch` checks the dex, pre, bonus and pool code hashes (`set-dex-hash`, `set-pre-hash`, `set-bonus-hash`, `set-pool-hash`), calls `init-dex` with them, then `register-dex` + `register-pool` |
+| `tkn-faktory-v3.clar` | `tkn-faktory` | Clarity 7; deployed last: mints to the dex and pre, calls `register-canonical-launch` (one list of dex, pre, bonus, pool) |
 | `tkn-pre-faktory-v3.clar` | `tkn-pre-faktory` | no params: token, token name and dex set once by the dex (`init-pre`); `as-contract?` with exact allowances; `faktory1` / `faktory2` move by propose + confirm |
 | `tkn-bonus-faktory-v3.clar` | `tkn-bonus-faktory` | no params: dex, token, token name and originator set once by the dex (`init-bonus`); `faktory` moves by propose + confirm; core logs best effort |
 | `tkn-faktory-pool-v3.clar` | `faktory-pool-v3` | no params: `initialize-pool` callable only by the dex, which sets itself once (`set-dex`); LP name / symbol are constants (`sBTC-TOKEN lp-token` / `sBTC-TOKEN`); no 1-unit asset probe |
-| `tkn-faktory-dex-v3.clar` | `tkn-faktory-dex` | no params: `init-dex` (called by the token) stores token, token name, pre, pool, bonus and sets the dex on them (`set-dex`, `init-pre`, `init-bonus`); `buy` / `sell` / `open-market` check the trait arguments against them; `as-contract?` graduation; `fee-receiver` / `g-receiver` / `faktory` move by propose + confirm |
+| `tkn-faktory-dex-v3.clar` | `tkn-faktory-dex` | no params: `init-dex` (called by core `register-canonical-launch` only) stores token, token name, pre, pool, bonus and sets the dex on them (`set-dex`, `init-pre`, `init-bonus`); `buy` / `sell` / `open-market` check the trait arguments against them; `as-contract?` graduation; `fee-receiver` / `g-receiver` / `faktory` move by propose + confirm |
 
 The generic pool (`contracts/faktory-pool-v3.clar`, e.g. MIA) is opened by its admin
 with `initialize-pool-direct`; its `set-dex` and `initialize-pool` do nothing and exist
@@ -24,10 +24,10 @@ only so it matches the trait v3 `pool-trait` core-v3 takes.
 ## Token boot (at deployment, tx-sender = admin SPV9K21)
 
 1. mint 80% to the dex, 20% to the pre
-2. `init-dex` on the dex, which then calls `set-dex` on the pool, `init-pre` on the pre
-   and `init-bonus` on the bonus (each stores the dex as its caller)
-3. `register-canonical-launch` on core: checks the 4 code hashes, then `register-dex`
-   and `register-pool`
+2. `register-canonical-launch` on core: checks the 4 code hashes, calls `init-dex` on the
+   dex with that same pre, pool and bonus (the dex then calls `set-dex` on the pool,
+   `init-pre` on the pre and `init-bonus` on the bonus, each stores the dex as its
+   caller), then `register-dex` and `register-pool`
 
 `unwrap-panic` everywhere: any failure aborts the token deployment, so no launch
 exists half set. The backend no longer sends `register-dex` / `register-pool`.
