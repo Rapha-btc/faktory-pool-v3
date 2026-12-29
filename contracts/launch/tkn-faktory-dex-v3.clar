@@ -215,7 +215,7 @@
                   stx-balance: new-stx, ft-balance: new-ft,
                   fee: fee,
                   open: true})
-          (ok stx-out))))
+          (ok stx-to-receiver)))) ;; what the seller got, after fee
     
     (define-read-only (get-out (amount uint))
       (let ((total-stx (var-get stx-balance))
