@@ -178,7 +178,7 @@
 
 (define-public (set-pool-hash (new-hash (buff 32)))
   (begin
-    (asserts! (is-eq tx-sender (var-get admin)) ERR_NOT_AUTHORIZED)
+    (asserts! (is-eq contract-caller (var-get admin)) ERR_NOT_AUTHORIZED)
     (var-set pool-hash (some new-hash))
     (ok (print {
       action: "set-pool-hash",
@@ -204,7 +204,7 @@
     (pool-uri (optional (string-utf8 256)))
   )
   (let (
-      (caller tx-sender)
+      (caller contract-caller)
       (existing-pool (unwrap! (map-get? pools pool-id) ERR_POOL_NOT_FOUND))
       (uri (default-to u"https://fak.fun/" pool-uri))
     )
@@ -563,7 +563,7 @@
 
 (define-public (set-bonus-hash (new-hash (buff 32)))
   (begin
-    (asserts! (is-eq tx-sender (var-get admin)) ERR_NOT_AUTHORIZED)
+    (asserts! (is-eq contract-caller (var-get admin)) ERR_NOT_AUTHORIZED)
     (var-set bonus-hash (some new-hash))
     (ok (print {
       action: "set-bonus-hash",
@@ -581,7 +581,7 @@
 
 (define-public (set-dex-hash (new-hash (buff 32)))
   (begin
-    (asserts! (is-eq tx-sender (var-get admin)) ERR_NOT_AUTHORIZED)
+    (asserts! (is-eq contract-caller (var-get admin)) ERR_NOT_AUTHORIZED)
     (var-set dex-hash (some new-hash))
     (ok (print {
       action: "set-dex-hash",
@@ -599,7 +599,7 @@
 
 (define-public (set-pre-hash (new-hash (buff 32)))
   (begin
-    (asserts! (is-eq tx-sender (var-get admin)) ERR_NOT_AUTHORIZED)
+    (asserts! (is-eq contract-caller (var-get admin)) ERR_NOT_AUTHORIZED)
     (var-set pre-hash (some new-hash))
     (ok (print {
       action: "set-pre-hash",
@@ -678,7 +678,7 @@
     (creation-height uint)
   )
   (let (
-      (caller tx-sender)
+      (caller contract-caller)
       (existing-dex (unwrap! (map-get? dexes dex-id) ERR_POOL_NOT_FOUND))
     )
     (asserts! (is-eq caller (var-get admin)) ERR_NOT_AUTHORIZED)
@@ -881,14 +881,14 @@
 
 (define-public (approve-caller (caller principal))
   (begin
-    (asserts! (is-eq tx-sender (var-get admin)) ERR_NOT_AUTHORIZED)
+    (asserts! (is-eq contract-caller (var-get admin)) ERR_NOT_AUTHORIZED)
     (ok (map-set approved-callers caller true))
   )
 )
 
 (define-public (revoke-caller (caller principal))
   (begin
-    (asserts! (is-eq tx-sender (var-get admin)) ERR_NOT_AUTHORIZED)
+    (asserts! (is-eq contract-caller (var-get admin)) ERR_NOT_AUTHORIZED)
     (ok (map-set approved-callers caller false))
   )
 )
@@ -911,7 +911,7 @@
 
 (define-public (set-gated (enabled bool))
   (begin
-    (asserts! (is-eq tx-sender (var-get admin)) ERR_NOT_AUTHORIZED)
+    (asserts! (is-eq contract-caller (var-get admin)) ERR_NOT_AUTHORIZED)
     (ok (var-set gated enabled))
   )
 )
@@ -1031,15 +1031,15 @@
 
 (define-public (propose-admin (next principal))
   (begin
-    (asserts! (is-eq tx-sender (var-get admin)) ERR_NOT_AUTHORIZED)
+    (asserts! (is-eq contract-caller (var-get admin)) ERR_NOT_AUTHORIZED)
     (var-set next-admin
-      (if (is-eq next tx-sender)
+      (if (is-eq next contract-caller)
         none
         (some next)
       ))
     (ok (print {
       action: "propose-admin",
-      caller: tx-sender,
+      caller: contract-caller,
       next: next,
     }))
   )
@@ -1047,12 +1047,12 @@
 
 (define-public (confirm-admin)
   (begin
-    (asserts! (is-eq (some tx-sender) (var-get next-admin)) ERR_NOT_PROPOSED)
-    (var-set admin tx-sender)
+    (asserts! (is-eq (some contract-caller) (var-get next-admin)) ERR_NOT_PROPOSED)
+    (var-set admin contract-caller)
     (var-set next-admin none)
     (ok (print {
       action: "confirm-admin",
-      admin: tx-sender,
+      admin: contract-caller,
     }))
   )
 )
