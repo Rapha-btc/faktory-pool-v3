@@ -44,10 +44,14 @@ Per launch: pre, bonus, pool, dex (identical), then the token. All references ar
 - `clarinet check`: types pass; the local run stops at the token boot because no hash
   is set (passes with the hash check forced true). The repo-level check needs
   `faktory-dex-trait-v3` deployed (the pools `impl-trait` it)
-- stxer mainnet fork, full launch on this version: 79/79 pass,
-  https://stxer.xyz/simulations/mainnet/cc2b3c35e28551f0a5f6827cb3ccf363 (deploy in
+- stxer mainnet fork, full launch on this version: 95/95 pass,
+  https://stxer.xyz/simulations/mainnet/5df973c1d4daeb0cb23614b1898bcae9 (deploy in
   order with the 4 hashes, token boot, no init replay, non-admin / non-canonical
   registration refused, fake pre / pool refused, 20 seats, curve buy + sell,
-  graduation, pool trades via core `execute` and a wallet, claim, fee airdrop)
+  graduation, pool trades via core `execute` and a wallet, claim, fee airdrop; plus
+  the bounty my2hram9 fixes: no seat before the token boot, register-canonical-launch
+  wires the dex, gated core refuses an `as-contract?` wrapper, a contract the admin
+  calls cannot act as admin, graduation from 2 sats under target with the `get-in`
+  quote, duplicate bonus refused, `sell` returns the net)
 - BE generators for the v3 set not written yet; routers, frontend and backend must
   call `buy` / `sell` / `place-order` with the extra trait arguments
