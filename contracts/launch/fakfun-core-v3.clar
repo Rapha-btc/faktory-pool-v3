@@ -893,9 +893,18 @@
   )
 )
 
+;; as-contract? is its own tx-sender, so tx-sender == contract-caller alone
+;; let it through: also require contract-caller to have no contract name.
+(define-private (is-standard-wallet (who principal))
+  (match (principal-destruct? who)
+    ok-p (is-none (get name ok-p))
+    err-p false
+  )
+)
+
 (define-private (is-approved-caller)
   (or
-    (is-eq tx-sender contract-caller)
+    (and (is-eq tx-sender contract-caller) (is-standard-wallet contract-caller))
     (default-to false (map-get? approved-callers contract-caller))
   )
 )
