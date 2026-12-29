@@ -163,7 +163,10 @@
             (new-ft (/ k new-stk))
             (tokens-out (- total-ft new-ft))
             (raw-to-grad (- TARGET_STX total-stx))
-            (stx-to-grad (/ (* raw-to-grad u103) u100)))
+            (grad-103 (/ (* raw-to-grad u103) u100))
+            ;; near target the 3-sat min fee needs more than 103%: raw + 3 lands on target
+            (grad-min-fee (+ raw-to-grad u3))
+            (stx-to-grad (if (> grad-103 grad-min-fee) grad-103 grad-min-fee)))
         (ok {total-stx: total-stx,
              total-stk: total-stk,
              ft-balance: total-ft,
