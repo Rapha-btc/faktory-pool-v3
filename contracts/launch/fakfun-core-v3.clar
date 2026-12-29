@@ -516,6 +516,12 @@
     (asserts! (is-none (map-get? pre-contracts pre-contract))
       ERR_POOL_ALREADY_EXISTS
     )
+    (asserts! (match bonus-contract
+        b (is-none (map-get? bonus-contracts b))
+        true
+      )
+      ERR_POOL_ALREADY_EXISTS
+    )
 
     (map-set dexes new-dex-id {
       dex-contract: dex-contract,
