@@ -184,6 +184,7 @@
                                 seat-count)))
                 
                 (asserts! (is-eq (var-get distribution-height) u0) ERR-DISTRIBUTION-ALREADY-SET)
+                (asserts! (not (is-eq (var-get dex-dao) 'SP000000000000000000002Q6VF78)) ERR-NOT-AUTHORIZED) ;; seats open once init-pre ran (token deployed)
                 (asserts! (> actual-seats u0) ERR-INVALID-SEAT-COUNT)
                 (asserts! (<= (+ user-seats actual-seats) MAX-SEATS-PER-USER) ERR-INVALID-SEAT-COUNT)
                 (asserts! (< current-seats SEATS) ERR-NO-SEATS-LEFT)
