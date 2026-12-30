@@ -3,8 +3,6 @@
 (define-constant ERR-INVALID-RATIO (err u1002))
 (define-constant ERR-PARTIAL-FILL (err u1003))
 
-(define-constant CONTRACT current-contract)
-
 (define-constant MIA 'SP1H1733V5MZ3SZ9XRW9FKYGEZT0JDGEB8Y634C7R.miamicoin-token-v2)
 (define-constant SBTC 'SM3VDXK3WZZSA84XXFKAFAF15NNZX32CTSG82JFQ4.sbtc-token)
 
@@ -42,7 +40,7 @@
         (fak-amount (/ (* sbtc-amount fak-ratio) TOTAL))
         (alex-amount (- sbtc-amount fak-amount))
       )
-      (try! (contract-call? SBTC transfer sbtc-amount tx-sender CONTRACT none))
+      (try! (contract-call? SBTC transfer sbtc-amount tx-sender current-contract none))
 
       (let (
           (sender tx-sender)
@@ -74,7 +72,7 @@
         (asserts! (>= total-token-out min-token-out) ERR-SLIPPAGE)
 
         (try! (as-contract? ((with-ft MIA MIA-ASSET total-token-out))
-          (try! (contract-call? MIA transfer total-token-out CONTRACT sender none))
+          (try! (contract-call? MIA transfer total-token-out current-contract sender none))
         ))
 
         (print {
@@ -86,7 +84,7 @@
           amount-out: total-token-out,
           token-from-fak: token-from-fak,
           token-from-dex: token-from-alex,
-          pool-contract: CONTRACT,
+          pool-contract: current-contract,
           min-y-out: min-token-out,
         })
         (ok {
@@ -112,7 +110,7 @@
         (alex-amount (/ (* stx-amount alex-ratio) TOTAL))
         (fak-amount (- stx-amount alex-amount))
       )
-      (try! (stx-transfer? stx-amount tx-sender CONTRACT))
+      (try! (stx-transfer? stx-amount tx-sender current-contract))
 
       (let (
           (sender tx-sender)
@@ -144,7 +142,7 @@
         (asserts! (>= total-token-out min-token-out) ERR-SLIPPAGE)
 
         (try! (as-contract? ((with-ft MIA MIA-ASSET total-token-out))
-          (try! (contract-call? MIA transfer total-token-out CONTRACT sender none))
+          (try! (contract-call? MIA transfer total-token-out current-contract sender none))
         ))
         (print {
           type: "buy",
@@ -155,7 +153,7 @@
           amount-out: total-token-out,
           token-from-alex: token-from-alex,
           token-from-dex: token-from-fak,
-          pool-contract: CONTRACT,
+          pool-contract: current-contract,
           min-y-out: min-token-out,
         })
         (ok {
@@ -181,7 +179,7 @@
         (fak-amount (/ (* token-amount fak-ratio) TOTAL))
         (alex-amount (- token-amount fak-amount))
       )
-      (try! (contract-call? MIA transfer token-amount tx-sender CONTRACT none))
+      (try! (contract-call? MIA transfer token-amount tx-sender current-contract none))
 
       (let (
           (sender tx-sender)
@@ -213,7 +211,7 @@
         (asserts! (>= total-sbtc-out min-sbtc-out) ERR-SLIPPAGE)
 
         (try! (as-contract? ((with-ft SBTC SBTC-ASSET total-sbtc-out))
-          (try! (contract-call? SBTC transfer total-sbtc-out CONTRACT sender none))
+          (try! (contract-call? SBTC transfer total-sbtc-out current-contract sender none))
         ))
         (print {
           type: "sell",
@@ -224,7 +222,7 @@
           amount-out: total-sbtc-out,
           sbtc-from-fak: sbtc-from-fak,
           sbtc-from-dex: sbtc-from-dex,
-          pool-contract: CONTRACT,
+          pool-contract: current-contract,
           min-y-out: min-sbtc-out,
         })
         (ok {
@@ -250,7 +248,7 @@
         (alex-amount (/ (* token-amount alex-ratio) TOTAL))
         (fak-amount (- token-amount alex-amount))
       )
-      (try! (contract-call? MIA transfer token-amount tx-sender CONTRACT none))
+      (try! (contract-call? MIA transfer token-amount tx-sender current-contract none))
 
       (let (
           (sender tx-sender)
@@ -282,7 +280,7 @@
         (asserts! (>= total-stx-out min-stx-out) ERR-SLIPPAGE)
 
         (try! (as-contract? ((with-stx total-stx-out))
-          (try! (stx-transfer? total-stx-out CONTRACT sender))
+          (try! (stx-transfer? total-stx-out current-contract sender))
         ))
         (print {
           type: "sell",
@@ -293,7 +291,7 @@
           amount-out: total-stx-out,
           stx-from-alex: stx-from-alex,
           stx-from-dex: stx-from-dex,
-          pool-contract: CONTRACT,
+          pool-contract: current-contract,
           min-y-out: min-stx-out,
         })
         (ok {
@@ -961,7 +959,7 @@
         (fak-amount (/ (* sbtc-amount fak-ratio) TOTAL))
         (alex-amount (- sbtc-amount fak-amount))
       )
-      (try! (contract-call? SBTC transfer sbtc-amount tx-sender CONTRACT none))
+      (try! (contract-call? SBTC transfer sbtc-amount tx-sender current-contract none))
       (let (
           (sender tx-sender)
           (token-from-fak (if (> fak-amount u0)
@@ -986,7 +984,7 @@
         )
         (asserts! (>= total-token-out min-token-out) ERR-SLIPPAGE)
         (try! (as-contract? ((with-ft MIA MIA-ASSET total-token-out))
-          (try! (contract-call? MIA transfer total-token-out CONTRACT sender none))
+          (try! (contract-call? MIA transfer total-token-out current-contract sender none))
         ))
         (print {
           type: "buy",
@@ -997,7 +995,7 @@
           amount-out: total-token-out,
           token-from-fak: token-from-fak,
           token-from-dex: token-from-alex,
-          pool-contract: CONTRACT,
+          pool-contract: current-contract,
           min-y-out: min-token-out,
           bridge: "dlmm",
           dlmm-pool: dlmm-pool,
@@ -1025,7 +1023,7 @@
         (alex-amount (/ (* stx-amount alex-ratio) TOTAL))
         (fak-amount (- stx-amount alex-amount))
       )
-      (try! (stx-transfer? stx-amount tx-sender CONTRACT))
+      (try! (stx-transfer? stx-amount tx-sender current-contract))
       (let (
           (sender tx-sender)
           (token-from-alex (if (> alex-amount u0)
@@ -1050,7 +1048,7 @@
         )
         (asserts! (>= total-token-out min-token-out) ERR-SLIPPAGE)
         (try! (as-contract? ((with-ft MIA MIA-ASSET total-token-out))
-          (try! (contract-call? MIA transfer total-token-out CONTRACT sender none))
+          (try! (contract-call? MIA transfer total-token-out current-contract sender none))
         ))
         (print {
           type: "buy",
@@ -1061,7 +1059,7 @@
           amount-out: total-token-out,
           token-from-alex: token-from-alex,
           token-from-dex: token-from-fak,
-          pool-contract: CONTRACT,
+          pool-contract: current-contract,
           min-y-out: min-token-out,
           bridge: "dlmm",
           dlmm-pool: dlmm-pool,
@@ -1089,7 +1087,7 @@
         (fak-amount (/ (* token-amount fak-ratio) TOTAL))
         (alex-amount (- token-amount fak-amount))
       )
-      (try! (contract-call? MIA transfer token-amount tx-sender CONTRACT none))
+      (try! (contract-call? MIA transfer token-amount tx-sender current-contract none))
       (let (
           (sender tx-sender)
           (sbtc-from-fak (if (> fak-amount u0)
@@ -1114,7 +1112,7 @@
         )
         (asserts! (>= total-sbtc-out min-sbtc-out) ERR-SLIPPAGE)
         (try! (as-contract? ((with-ft SBTC SBTC-ASSET total-sbtc-out))
-          (try! (contract-call? SBTC transfer total-sbtc-out CONTRACT sender none))
+          (try! (contract-call? SBTC transfer total-sbtc-out current-contract sender none))
         ))
         (print {
           type: "sell",
@@ -1125,7 +1123,7 @@
           amount-out: total-sbtc-out,
           sbtc-from-fak: sbtc-from-fak,
           sbtc-from-dex: sbtc-from-dex,
-          pool-contract: CONTRACT,
+          pool-contract: current-contract,
           min-y-out: min-sbtc-out,
           bridge: "dlmm",
           dlmm-pool: dlmm-pool,
@@ -1153,7 +1151,7 @@
         (alex-amount (/ (* token-amount alex-ratio) TOTAL))
         (fak-amount (- token-amount alex-amount))
       )
-      (try! (contract-call? MIA transfer token-amount tx-sender CONTRACT none))
+      (try! (contract-call? MIA transfer token-amount tx-sender current-contract none))
       (let (
           (sender tx-sender)
           (stx-from-alex (if (> alex-amount u0)
@@ -1178,7 +1176,7 @@
         )
         (asserts! (>= total-stx-out min-stx-out) ERR-SLIPPAGE)
         (try! (as-contract? ((with-stx total-stx-out))
-          (try! (stx-transfer? total-stx-out CONTRACT sender))
+          (try! (stx-transfer? total-stx-out current-contract sender))
         ))
         (print {
           type: "sell",
@@ -1189,7 +1187,7 @@
           amount-out: total-stx-out,
           stx-from-alex: stx-from-alex,
           stx-from-dex: stx-from-dex,
-          pool-contract: CONTRACT,
+          pool-contract: current-contract,
           min-y-out: min-stx-out,
           bridge: "dlmm",
           dlmm-pool: dlmm-pool,

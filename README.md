@@ -88,11 +88,11 @@ Results in `simulations/results/smart-v3-<sym>.json`. 2026-12-30, 44/44 each:
 
 | Token | Sim |
 |---|---|
-| MIA | https://stxer.xyz/simulations/mainnet/438d11b69189427fea26c46a40523610 |
+| MIA | https://stxer.xyz/simulations/mainnet/e391caf5ebcae1b3c66cdb32471909d1 |
 | FlatEarth | https://stxer.xyz/simulations/mainnet/bed0bb0b6aaa76bf4d8e0430bcad6685 |
 | LEO | https://stxer.xyz/simulations/mainnet/6b9f896271bad01d94abcee66a41018d |
 | LWB | https://stxer.xyz/simulations/mainnet/98d6b4d161cecf69e95f8ca8c2172333 |
 | PEPE | https://stxer.xyz/simulations/mainnet/53f507dadecded0e8943685bf4bbd4b5 |
 | ROCK | https://stxer.xyz/simulations/mainnet/a94b38bfe6a529baf46f8096cd1ad7cd |
 | WELSH | https://stxer.xyz/simulations/mainnet/cd3d25bf02cf007c6a0e3431786147a2 |
-| B | https://stxer.xyz/simulations/mainnet/2a1f14d06f8cead04f8ae0841c1eb8ee |
+| B | https://stxer.xyz/simulations/mainnet/0395e46af76cefa89bfc84d672936c65 |

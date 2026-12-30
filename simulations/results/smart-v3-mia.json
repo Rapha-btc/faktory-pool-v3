@@ -181,67 +181,67 @@
     },
     {
       "label": "smart-buy-with-sbtc 20k",
-      "actual": "(ok (tuple (fak-ratio-used u3) (route-used \"Velar\") (sbtc-amount u20000) (token-out u43645050715)))",
+      "actual": "(ok (tuple (fak-ratio-used u3) (route-used \"Velar\") (sbtc-amount u20000) (token-out u43648752007)))",
       "expected": "predicate",
       "pass": true
     },
     {
       "label": "smart-sell-for-sbtc 1/4 of holdings",
-      "actual": "(ok (tuple (fak-ratio-used u3) (route-used \"BitFlow\") (sbtc-out u15975) (token-amount u34982911337)))",
+      "actual": "(ok (tuple (fak-ratio-used u3) (route-used \"BitFlow\") (sbtc-out u15976) (token-amount u34984320682)))",
       "expected": "predicate",
       "pass": true
     },
     {
       "label": "trader swaps 200k sats -> STX on xyk",
-      "actual": "(ok u563513439)",
+      "actual": "(ok u563513459)",
       "expected": "predicate",
       "pass": true
     },
     {
-      "label": "buy-with-stx 140889427 uSTX all via faktory pool",
-      "actual": "(ok (tuple (stx-amount u140889427) (token-from-alex u0) (token-from-fak u49754284207) (total-token-out u49754284207)))",
+      "label": "buy-with-stx 140889432 uSTX all via faktory pool",
+      "actual": "(ok (tuple (stx-amount u140889432) (token-from-alex u0) (token-from-fak u49754295928) (total-token-out u49754295928)))",
       "expected": "predicate",
       "pass": true
     },
     {
       "label": "  trader got tokens",
-      "actual": "49754284207",
+      "actual": "49754295928",
       "expected": "predicate",
       "pass": true
     },
     {
-      "label": "buy-with-stx 140889427 uSTX split 50/50",
-      "actual": "(ok (tuple (stx-amount u140889427) (token-from-alex u54293765446) (token-from-fak u15757235527) (total-token-out u70051000973)))",
+      "label": "buy-with-stx 140889432 uSTX split 50/50",
+      "actual": "(ok (tuple (stx-amount u140889432) (token-from-alex u54293716666) (token-from-fak u15757239239) (total-token-out u70050955905)))",
       "expected": "predicate",
       "pass": true
     },
     {
       "label": "sell-for-stx 1/4 all via faktory pool",
-      "actual": "(ok (tuple (stx-from-alex u0) (stx-from-dex u188162541) (token-amount u56188504798) (total-stx-out u188162541)))",
+      "actual": "(ok (tuple (stx-from-alex u0) (stx-from-dex u188165368) (token-amount u56189553470) (total-stx-out u188165368)))",
       "expected": "predicate",
       "pass": true
     },
     {
       "label": "  trader got STX",
-      "actual": "188162541",
+      "actual": "188165368",
       "expected": "predicate",
       "pass": true
     },
     {
       "label": "sell-for-stx 1/4 split 50/50",
-      "actual": "(ok (tuple (stx-from-alex u3619351727) (stx-from-dex u54000749) (token-amount u56188504798) (total-stx-out u90194266)))",
+      "actual": "(ok (tuple (stx-from-alex u3619422460) (stx-from-dex u54000749) (token-amount u56189553470) (total-stx-out u90194973)))",
       "expected": "predicate",
       "pass": true
     },
     {
       "label": "smart-buy-with-stx",
-      "actual": "(ok (tuple (alex-ratio-used u97) (route-used \"BitFlow\") (stx-amount u70444713) (token-out u53618263328)))",
+      "actual": "(ok (tuple (alex-ratio-used u97) (route-used \"BitFlow\") (stx-amount u70444716) (token-out u53618243466)))",
       "expected": "predicate",
       "pass": true
     },
     {
       "label": "smart-sell-for-stx",
-      "actual": "(ok (tuple (alex-ratio-used u97) (route-used \"Velar\") (stx-out u54168652) (token-amount u41498818231)))",
+      "actual": "(ok (tuple (alex-ratio-used u97) (route-used \"Velar\") (stx-out u54169526) (token-amount u41499337601)))",
       "expected": "predicate",
       "pass": true
     },
@@ -270,12 +270,12 @@
       "pass": true
     }
   ],
-  "url": "https://stxer.xyz/simulations/mainnet/438d11b69189427fea26c46a40523610",
+  "url": "https://stxer.xyz/simulations/mainnet/e391caf5ebcae1b3c66cdb32471909d1",
   "externalRoute": {
     "sats": 150000,
     "tokens": "346730388198",
     "flag": true
   },
-  "smartBuy": "(ok (tuple (fak-ratio-used u3) (route-used \"Velar\") (sbtc-amount u20000) (token-out u43645050715)))",
-  "smartSell": "(ok (tuple (fak-ratio-used u3) (route-used \"BitFlow\") (sbtc-out u15975) (token-amount u34982911337)))"
+  "smartBuy": "(ok (tuple (fak-ratio-used u3) (route-used \"Velar\") (sbtc-amount u20000) (token-out u43648752007)))",
+  "smartSell": "(ok (tuple (fak-ratio-used u3) (route-used \"BitFlow\") (sbtc-out u15976) (token-amount u34984320682)))"
 }

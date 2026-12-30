@@ -2,8 +2,6 @@
 (define-constant ERR-NO-PROFIT (err u1001))
 (define-constant ERR-INVALID-RATIO (err u1002))
 
-(define-constant CONTRACT current-contract)
-
 (define-constant ALEX-POOL-ID u175)
 (define-constant TOTAL u100)
 
@@ -23,7 +21,7 @@
       transfer 
       sbtc-amount 
       tx-sender 
-      CONTRACT
+      current-contract
       none
     ))
     
@@ -50,7 +48,7 @@
         'SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.b-faktory 
         transfer 
         total-token-out 
-        CONTRACT 
+        current-contract 
         sender
         none
       ))))
@@ -64,7 +62,7 @@
         amount-out: total-token-out,
         token-from-fak: token-from-fak,
         token-from-dex: token-from-alex,
-        pool-contract: CONTRACT,
+        pool-contract: current-contract,
         min-y-out: min-token-out })
       (ok {
         sbtc-amount: sbtc-amount,
@@ -87,7 +85,7 @@
   )
     (asserts! (<= alex-ratio TOTAL) ERR-INVALID-RATIO)
     
-    (try! (stx-transfer? stx-amount tx-sender CONTRACT))
+    (try! (stx-transfer? stx-amount tx-sender current-contract))
     
     (let (
       (sender tx-sender)
@@ -112,7 +110,7 @@
         'SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.b-faktory 
         transfer 
         total-token-out 
-        CONTRACT 
+        current-contract 
         sender
         none
       ))))
@@ -125,7 +123,7 @@
         amount-out: total-token-out,
         token-from-alex: token-from-alex,
         token-from-dex: token-from-fak,
-        pool-contract: CONTRACT,
+        pool-contract: current-contract,
         min-y-out: min-token-out
         })
       (ok {
@@ -154,7 +152,7 @@
       transfer 
       token-amount 
       tx-sender 
-      CONTRACT
+      current-contract
       none
     ))
     
@@ -181,7 +179,7 @@
         'SM3VDXK3WZZSA84XXFKAFAF15NNZX32CTSG82JFQ4.sbtc-token
         transfer 
         total-sbtc-out 
-        CONTRACT 
+        current-contract 
         sender
         none
       ))))
@@ -194,7 +192,7 @@
         amount-out: total-sbtc-out,
         sbtc-from-fak: sbtc-from-fak,
         sbtc-from-dex: sbtc-from-dex,
-        pool-contract: CONTRACT,
+        pool-contract: current-contract,
         min-y-out: min-sbtc-out
       })
       (ok {
@@ -223,7 +221,7 @@
       transfer 
       token-amount 
       tx-sender 
-      CONTRACT
+      current-contract
       none
     ))
     
@@ -246,7 +244,7 @@
     )
       (asserts! (>= total-stx-out min-stx-out) ERR-SLIPPAGE)
       
-      (try! (as-contract? ((with-stx total-stx-out)) (try! (stx-transfer? total-stx-out CONTRACT sender))))
+      (try! (as-contract? ((with-stx total-stx-out)) (try! (stx-transfer? total-stx-out current-contract sender))))
       (print {
         type: "sell",
         sender: tx-sender,
@@ -256,7 +254,7 @@
         amount-out: total-stx-out,
         stx-from-alex: stx-from-alex,
         stx-from-dex: stx-from-dex,
-        pool-contract: CONTRACT,
+        pool-contract: current-contract,
         min-y-out: min-stx-out
       })
       (ok {
