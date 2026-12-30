@@ -1,0 +1,276 @@
+{
+  "status": "pass",
+  "checks": [
+    {
+      "label": "mia buy-with-sbtc 20k sats ratio 0 flag true under the FE Deny PCs",
+      "actual": "(ok (tuple (sbtc-amount u20000) (token-from-dex u47671556432) (token-from-fak u0) (total-token-out u47671556432)))",
+      "pass": true
+    },
+    {
+      "label": "mia buy-with-sbtc 20k sats ratio 0 flag false under the FE Deny PCs",
+      "actual": "(ok (tuple (sbtc-amount u20000) (token-from-dex u47465824241) (token-from-fak u0) (total-token-out u47465824241)))",
+      "pass": true
+    },
+    {
+      "label": "mia buy-with-sbtc 20k sats ratio 50 flag true under the FE Deny PCs",
+      "actual": "(ok (tuple (sbtc-amount u20000) (token-from-dex u23395763140) (token-from-fak u12175551101) (total-token-out u35571314241)))",
+      "pass": true
+    },
+    {
+      "label": "mia buy-with-sbtc 20k sats ratio 50 flag false under the FE Deny PCs",
+      "actual": "(ok (tuple (sbtc-amount u20000) (token-from-dex u23426814999) (token-from-fak u4065292521) (total-token-out u27492107520)))",
+      "pass": true
+    },
+    {
+      "label": "mia buy-with-sbtc 20k sats ratio 100 flag true under the FE Deny PCs",
+      "actual": "(ok (tuple (sbtc-amount u20000) (token-from-dex u0) (token-from-fak u3257122144) (total-token-out u3257122144)))",
+      "pass": true
+    },
+    {
+      "label": "mia buy-with-sbtc 20k sats ratio 100 flag false under the FE Deny PCs",
+      "actual": "(ok (tuple (sbtc-amount u20000) (token-from-dex u0) (token-from-fak u1397374383) (total-token-out u1397374383)))",
+      "pass": true
+    },
+    {
+      "label": "mia smart-buy-with-sbtc 20k sats under the FE Deny PCs",
+      "actual": "(ok (tuple (fak-ratio-used u1) (route-used \"Velar\") (sbtc-amount u20000) (token-out u46030105754)))",
+      "pass": true
+    },
+    {
+      "label": "mia buy-with-stx 1 STX ratio 0 flag true under the Deny PCs",
+      "actual": "(ok (tuple (stx-amount u1000000) (token-from-alex u0) (token-from-fak u17155268) (total-token-out u17155268)))",
+      "pass": true
+    },
+    {
+      "label": "mia buy-with-stx 1 STX ratio 0 flag false under the Deny PCs",
+      "actual": "(ok (tuple (stx-amount u1000000) (token-from-alex u0) (token-from-fak u16987186) (total-token-out u16987186)))",
+      "pass": true
+    },
+    {
+      "label": "mia buy-with-stx 1 STX ratio 50 flag true under the Deny PCs",
+      "actual": "(ok (tuple (stx-amount u1000000) (token-from-alex u406027043) (token-from-fak u8382656) (total-token-out u414409699)))",
+      "pass": true
+    },
+    {
+      "label": "mia buy-with-stx 1 STX ratio 50 flag false under the Deny PCs",
+      "actual": "(ok (tuple (stx-amount u1000000) (token-from-alex u405991503) (token-from-fak u8342026) (total-token-out u414333529)))",
+      "pass": true
+    },
+    {
+      "label": "mia buy-with-stx 1 STX ratio 100 flag true under the Deny PCs",
+      "actual": "(ok (tuple (stx-amount u1000000) (token-from-alex u811876447) (token-from-fak u0) (total-token-out u811876447)))",
+      "pass": true
+    },
+    {
+      "label": "mia buy-with-stx 1 STX ratio 100 flag false under the Deny PCs",
+      "actual": "(ok (tuple (stx-amount u1000000) (token-from-alex u811734341) (token-from-fak u0) (total-token-out u811734341)))",
+      "pass": true
+    },
+    {
+      "label": "mia smart-buy-with-stx 1 STX under the Deny PCs",
+      "actual": "(ok (tuple (alex-ratio-used u98) (route-used \"Velar\") (stx-amount u1000000) (token-out u795555335)))",
+      "pass": true
+    },
+    {
+      "label": "mia smart-sell-for-sbtc 41777080943 units under the Deny PCs",
+      "actual": "(ok (tuple (fak-ratio-used u1) (route-used \"BitFlow\") (sbtc-out u25233) (token-amount u41777080943)))",
+      "pass": true
+    },
+    {
+      "label": "mia smart-sell-for-stx 41777080943 units under the Deny PCs",
+      "actual": "(ok (tuple (alex-ratio-used u98) (route-used \"Velar\") (stx-out u81337342) (token-amount u41777080943)))",
+      "pass": true
+    },
+    {
+      "label": "mia smart-sell-for-sbtc 41777080943 units under the Deny PCs",
+      "actual": "(ok (tuple (fak-ratio-used u1) (route-used \"BitFlow\") (sbtc-out u21485) (token-amount u41777080943)))",
+      "pass": true
+    },
+    {
+      "label": "mia smart-sell-for-stx 41777080943 units under the Deny PCs",
+      "actual": "(ok (tuple (alex-ratio-used u98) (route-used \"Velar\") (stx-out u67541280) (token-amount u41777080943)))",
+      "pass": true
+    },
+    {
+      "label": "pepe buy-with-sbtc 20k sats ratio 0 flag true under the FE Deny PCs",
+      "actual": "(ok (tuple (sbtc-amount u20000) (token-from-dex u4550760502) (token-from-fak u0) (total-token-out u4550760502)))",
+      "pass": true
+    },
+    {
+      "label": "pepe buy-with-sbtc 20k sats ratio 0 flag false under the FE Deny PCs",
+      "actual": "(ok (tuple (sbtc-amount u20000) (token-from-dex u4582491201) (token-from-fak u0) (total-token-out u4582491201)))",
+      "pass": true
+    },
+    {
+      "label": "pepe buy-with-sbtc 20k sats ratio 50 flag true under the FE Deny PCs",
+      "actual": "(ok (tuple (sbtc-amount u20000) (token-from-dex u2242494504) (token-from-fak u1149192384) (total-token-out u3391686888)))",
+      "pass": true
+    },
+    {
+      "label": "pepe buy-with-sbtc 20k sats ratio 50 flag false under the FE Deny PCs",
+      "actual": "(ok (tuple (sbtc-amount u20000) (token-from-dex u2268802308) (token-from-fak u383703634) (total-token-out u2652505942)))",
+      "pass": true
+    },
+    {
+      "label": "pepe buy-with-sbtc 20k sats ratio 100 flag true under the FE Deny PCs",
+      "actual": "(ok (tuple (sbtc-amount u20000) (token-from-dex u0) (token-from-fak u307424274) (total-token-out u307424274)))",
+      "pass": true
+    },
+    {
+      "label": "pepe buy-with-sbtc 20k sats ratio 100 flag false under the FE Deny PCs",
+      "actual": "(ok (tuple (sbtc-amount u20000) (token-from-dex u0) (token-from-fak u131891524) (total-token-out u131891524)))",
+      "pass": true
+    },
+    {
+      "label": "pepe smart-buy-with-sbtc 20k sats under the FE Deny PCs",
+      "actual": "(ok (tuple (fak-ratio-used u2) (route-used \"Velar\") (sbtc-amount u20000) (token-out u4406002316)))",
+      "pass": true
+    },
+    {
+      "label": "pepe buy-with-stx 1 STX ratio 0 flag true under the Deny PCs",
+      "actual": "(ok (tuple (stx-amount u1000000) (token-from-alex u0) (token-from-fak u1610054) (total-token-out u1610054)))",
+      "pass": true
+    },
+    {
+      "label": "pepe buy-with-stx 1 STX ratio 0 flag false under the Deny PCs",
+      "actual": "(ok (tuple (stx-amount u1000000) (token-from-alex u0) (token-from-fak u1594324) (total-token-out u1594324)))",
+      "pass": true
+    },
+    {
+      "label": "pepe buy-with-stx 1 STX ratio 50 flag true under the Deny PCs",
+      "actual": "(ok (tuple (stx-amount u1000000) (token-from-alex u39408186) (token-from-fak u786766) (total-token-out u40194952)))",
+      "pass": true
+    },
+    {
+      "label": "pepe buy-with-stx 1 STX ratio 50 flag false under the Deny PCs",
+      "actual": "(ok (tuple (stx-amount u1000000) (token-from-alex u39279467) (token-from-fak u782963) (total-token-out u40062430)))",
+      "pass": true
+    },
+    {
+      "label": "pepe buy-with-stx 1 STX ratio 100 flag true under the Deny PCs",
+      "actual": "(ok (tuple (stx-amount u1000000) (token-from-alex u78797628) (token-from-fak u0) (total-token-out u78797628)))",
+      "pass": true
+    },
+    {
+      "label": "pepe buy-with-stx 1 STX ratio 100 flag false under the Deny PCs",
+      "actual": "(ok (tuple (stx-amount u1000000) (token-from-alex u78546067) (token-from-fak u0) (total-token-out u78546067)))",
+      "pass": true
+    },
+    {
+      "label": "pepe smart-buy-with-stx 1 STX under the Deny PCs",
+      "actual": "(ok (tuple (alex-ratio-used u97) (route-used \"Velar\") (stx-amount u1000000) (token-out u76209615)))",
+      "pass": true
+    },
+    {
+      "label": "pepe smart-sell-for-sbtc 4004552529 units under the Deny PCs",
+      "actual": "(ok (tuple (fak-ratio-used u3) (route-used \"BitFlow\") (sbtc-out u36237) (token-amount u4004552529)))",
+      "pass": true
+    },
+    {
+      "label": "pepe smart-sell-for-stx 4004552529 units under the Deny PCs",
+      "actual": "(ok (tuple (alex-ratio-used u97) (route-used \"BitFlow\") (stx-out u79213885) (token-amount u4004552529)))",
+      "pass": true
+    },
+    {
+      "label": "pepe smart-sell-for-sbtc 4004552529 units under the Deny PCs",
+      "actual": "(ok (tuple (fak-ratio-used u1) (route-used \"Velar\") (sbtc-out u20162) (token-amount u4004552529)))",
+      "pass": true
+    },
+    {
+      "label": "pepe smart-sell-for-stx 4004552529 units under the Deny PCs",
+      "actual": "(ok (tuple (alex-ratio-used u98) (route-used \"Velar\") (stx-out u61578914) (token-amount u4004552529)))",
+      "pass": true
+    },
+    {
+      "label": "b buy-with-sbtc 20k sats ratio 0 flag true under the FE Deny PCs",
+      "actual": "(ok (tuple (sbtc-amount u20000) (token-from-dex u194546992943841) (token-from-fak u0) (total-token-out u194546992943841)))",
+      "pass": true
+    },
+    {
+      "label": "b buy-with-sbtc 20k sats ratio 0 flag false under the FE Deny PCs",
+      "actual": "(ok (tuple (sbtc-amount u20000) (token-from-dex u178439823536576) (token-from-fak u0) (total-token-out u178439823536576)))",
+      "pass": true
+    },
+    {
+      "label": "b buy-with-sbtc 20k sats ratio 50 flag true under the FE Deny PCs",
+      "actual": "(ok (tuple (sbtc-amount u20000) (token-from-dex u83126030327490) (token-from-fak u34197372186386) (total-token-out u117323402513876)))",
+      "pass": true
+    },
+    {
+      "label": "b buy-with-sbtc 20k sats ratio 50 flag false under the FE Deny PCs",
+      "actual": "(ok (tuple (sbtc-amount u20000) (token-from-dex u80052251780766) (token-from-fak u34091875337027) (total-token-out u114144127117793)))",
+      "pass": true
+    },
+    {
+      "label": "b buy-with-sbtc 20k sats ratio 100 flag true under the FE Deny PCs",
+      "actual": "(ok (tuple (sbtc-amount u20000) (token-from-dex u0) (token-from-fak u67869364495453) (total-token-out u67869364495453)))",
+      "pass": true
+    },
+    {
+      "label": "b buy-with-sbtc 20k sats ratio 100 flag false under the FE Deny PCs",
+      "actual": "(ok (tuple (sbtc-amount u20000) (token-from-dex u0) (token-from-fak u67453188316981) (total-token-out u67453188316981)))",
+      "pass": true
+    },
+    {
+      "label": "b smart-buy-with-sbtc 20k sats under the FE Deny PCs",
+      "actual": "(ok (tuple (fak-ratio-used u93) (route-used \"Velar\") (sbtc-amount u20000) (token-out u73293806809313)))",
+      "pass": true
+    },
+    {
+      "label": "b buy-with-stx 1 STX ratio 0 flag true under the Deny PCs",
+      "actual": "(ok (tuple (stx-amount u1000000) (token-from-alex u0) (token-from-fak u1164691393172) (total-token-out u1164691393172)))",
+      "pass": true
+    },
+    {
+      "label": "b buy-with-stx 1 STX ratio 0 flag false under the Deny PCs",
+      "actual": "(ok (tuple (stx-amount u1000000) (token-from-alex u0) (token-from-fak u1161211258182) (total-token-out u1161211258182)))",
+      "pass": true
+    },
+    {
+      "label": "b buy-with-stx 1 STX ratio 50 flag true under the Deny PCs",
+      "actual": "(ok (tuple (stx-amount u1000000) (token-from-alex u1371069849201) (token-from-fak u580559279148) (total-token-out u1951629128349)))",
+      "pass": true
+    },
+    {
+      "label": "b buy-with-stx 1 STX ratio 50 flag false under the Deny PCs",
+      "actual": "(ok (tuple (stx-amount u1000000) (token-from-alex u1370071258394) (token-from-fak u577172845001) (total-token-out u1947244103395)))",
+      "pass": true
+    },
+    {
+      "label": "b buy-with-stx 1 STX ratio 100 flag true under the Deny PCs",
+      "actual": "(ok (tuple (stx-amount u1000000) (token-from-alex u2737152356123) (token-from-fak u0) (total-token-out u2737152356123)))",
+      "pass": true
+    },
+    {
+      "label": "b buy-with-stx 1 STX ratio 100 flag false under the Deny PCs",
+      "actual": "(ok (tuple (stx-amount u1000000) (token-from-alex u2733171060782) (token-from-fak u0) (total-token-out u2733171060782)))",
+      "pass": true
+    },
+    {
+      "label": "b smart-buy-with-stx 1 STX under the Deny PCs",
+      "actual": "(ok (tuple (alex-ratio-used u6) (route-used \"BitFlow\") (stx-amount u1000000) (token-out u1261079183882)))",
+      "pass": true
+    },
+    {
+      "label": "b smart-sell-for-sbtc 162614141146766 units under the Deny PCs",
+      "actual": "(ok (tuple (fak-ratio-used u93) (route-used \"BitFlow\") (sbtc-out u46025) (token-amount u162614141146766)))",
+      "pass": true
+    },
+    {
+      "label": "b smart-sell-for-stx 162614141146766 units under the Deny PCs",
+      "actual": "(ok (tuple (alex-ratio-used u6) (route-used \"Velar\") (stx-out u129686468) (token-amount u162614141146766)))",
+      "pass": true
+    },
+    {
+      "label": "b smart-sell-for-sbtc 162614141146766 units under the Deny PCs",
+      "actual": "(ok (tuple (fak-ratio-used u93) (route-used \"Velar\") (sbtc-out u44803) (token-amount u162614141146766)))",
+      "pass": true
+    },
+    {
+      "label": "b smart-sell-for-stx 162614141146766 units under the Deny PCs",
+      "actual": "(ok (tuple (alex-ratio-used u6) (route-used \"Velar\") (stx-out u126112748) (token-amount u162614141146766)))",
+      "pass": true
+    }
+  ],
+  "url": "https://stxer.xyz/simulations/mainnet/971a3e62cc8281aa12d8c6c0ed15ab5f"
+}
