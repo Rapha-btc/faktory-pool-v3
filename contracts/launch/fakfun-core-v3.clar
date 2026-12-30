@@ -171,8 +171,6 @@
   )
 )
 
-;; canonical pool code: only a pool whose code hash equals this one can be
-;; listed by register-canonical-launch
 (define-constant ERR_NOT_CANONICAL (err u1011))
 (define-data-var pool-hash (optional (buff 32)) none)
 
@@ -190,7 +188,6 @@
 (define-read-only (get-pool-hash)
   (var-get pool-hash)
 )
-
 
 (define-public (edit-pool
     (pool-id uint)
@@ -372,9 +369,6 @@
   )
 )
 
-;; buy/sell: amount in, limit-a = min out
-;; add: amount = lp, limit-a = max sbtc, limit-b = max token
-;; remove: amount = lp, limit-a = min sbtc, limit-b = min token
 (define-private (pool-execute
     (pool-contract <pool-trait>)
     (token <ft-trait>)
@@ -516,7 +510,8 @@
     (asserts! (is-none (map-get? pre-contracts pre-contract))
       ERR_POOL_ALREADY_EXISTS
     )
-    (asserts! (match bonus-contract
+    (asserts!
+      (match bonus-contract
         b (is-none (map-get? bonus-contracts b))
         true
       )
@@ -563,8 +558,6 @@
   )
 )
 
-;; canonical bonus code: register-canonical-launch lists a launch only if its
-;; bonus contract's code hash equals this one
 (define-data-var bonus-hash (optional (buff 32)) none)
 
 (define-public (set-bonus-hash (new-hash (buff 32)))
@@ -582,7 +575,6 @@
   (var-get bonus-hash)
 )
 
-;; canonical dex code, checked by register-canonical-launch like the bonus
 (define-data-var dex-hash (optional (buff 32)) none)
 
 (define-public (set-dex-hash (new-hash (buff 32)))
@@ -600,7 +592,6 @@
   (var-get dex-hash)
 )
 
-;; canonical pre code, checked by register-canonical-launch like the bonus
 (define-data-var pre-hash (optional (buff 32)) none)
 
 (define-public (set-pre-hash (new-hash (buff 32)))
@@ -618,9 +609,6 @@
   (var-get pre-hash)
 )
 
-;; called by the token from its deployment (tx-sender = admin): registers the
-;; launch (dex) and lists its pool, only if the dex, pre, bonus and pool code
-;; hashes are the canonical ones
 (define-public (register-canonical-launch
     (dex <dex-trait>)
     (pre <pre-trait>)
@@ -646,24 +634,31 @@
     )
     (asserts! (is-canonical (var-get dex-hash) dex-contract) ERR_NOT_CANONICAL)
     (asserts! (is-canonical (var-get pre-hash) pre-contract) ERR_NOT_CANONICAL)
-    (asserts! (is-canonical (var-get bonus-hash) bonus-contract) ERR_NOT_CANONICAL)
-    (asserts! (is-canonical (var-get pool-hash) (contract-of pool)) ERR_NOT_CANONICAL)
-    ;; wire the dex with the same pre, pool and bonus just hash-checked; the
-    ;; token is our caller (it registers from its deployment)
-    (try! (contract-call? dex init-dex contract-caller token-name originator pre pool bonus))
+    (asserts! (is-canonical (var-get bonus-hash) bonus-contract)
+      ERR_NOT_CANONICAL
+    )
+    (asserts! (is-canonical (var-get pool-hash) (contract-of pool))
+      ERR_NOT_CANONICAL
+    )
+    (try! (contract-call? dex init-dex contract-caller token-name originator pre pool
+      bonus
+    ))
     (ok {
-      dex-id: (try! (register-dex dex-contract pre-contract (some bonus-contract) x-token y-token
-        x-target y-supply price-per-seat tokens-per-seat stacks-block-height
+      dex-id: (try! (register-dex dex-contract pre-contract (some bonus-contract) x-token
+        y-token x-target y-supply price-per-seat tokens-per-seat
+        stacks-block-height
       )),
-      pool-id: (try! (register-pool pool name symbol x-token y-token stacks-block-height
-        lp-fee pool-uri
+      pool-id: (try! (register-pool pool name symbol x-token y-token stacks-block-height lp-fee
+        pool-uri
       )),
     })
   )
 )
 
-;; true if `contract`'s code hash is the canonical `hash` (none = not set: false)
-(define-private (is-canonical (hash (optional (buff 32))) (contract principal))
+(define-private (is-canonical
+    (hash (optional (buff 32)))
+    (contract principal)
+  )
   (match (contract-hash? contract)
     h (is-eq hash (some h))
     e false
@@ -899,8 +894,6 @@
   )
 )
 
-;; as-contract? is its own tx-sender, so tx-sender == contract-caller alone
-;; let it through: also require contract-caller to have no contract name.
 (define-private (is-standard-wallet (who principal))
   (match (principal-destruct? who)
     ok-p (is-none (get name ok-p))
@@ -1053,7 +1046,9 @@
 
 (define-public (confirm-admin)
   (begin
-    (asserts! (is-eq (some contract-caller) (var-get next-admin)) ERR_NOT_PROPOSED)
+    (asserts! (is-eq (some contract-caller) (var-get next-admin))
+      ERR_NOT_PROPOSED
+    )
     (var-set admin contract-caller)
     (var-set next-admin none)
     (ok (print {
