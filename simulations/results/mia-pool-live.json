@@ -1,0 +1,223 @@
+{
+  "pool": "SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.mia-pool-faktory-v3-3",
+  "status": "pass",
+  "checks": [
+    {
+      "label": "live mia-pool-faktory-v3-3 source = contracts/deploy/faktory-pool-v3.clar",
+      "actual": "490999574bb6e5ee09cf1264ba2fd31913b863c7c1fc25af4e092721ab26dad1",
+      "expected": "490999574bb6e5ee09cf1264ba2fd31913b863c7c1fc25af4e092721ab26dad1",
+      "pass": true
+    },
+    {
+      "label": "pool opened on mainnet",
+      "actual": "true",
+      "expected": "true",
+      "pass": true
+    },
+    {
+      "label": "registered on fakfun-core-v3",
+      "actual": "true",
+      "expected": "true",
+      "pass": true
+    },
+    {
+      "label": "live: pool sBTC balance = sbtc reserve",
+      "actual": "10000",
+      "expected": "10000",
+      "pass": true
+    },
+    {
+      "label": "live: pool MIA balance = token reserve",
+      "actual": "24399999999",
+      "expected": "24399999999",
+      "pass": true
+    },
+    {
+      "label": "trader buys 200,000 sats of MIA via core-v3 execute (min-out = quote)",
+      "actual": "(ok (tuple (dk u0) (dx u200000) (dy u23233652006)))",
+      "expected": "predicate",
+      "pass": true
+    },
+    {
+      "label": "trader got exactly the quoted MIA",
+      "actual": "23233652006",
+      "expected": "23233652006",
+      "pass": true
+    },
+    {
+      "label": "after buy: pool sBTC balance = sbtc reserve",
+      "actual": "209800",
+      "expected": "209800",
+      "pass": true
+    },
+    {
+      "label": "after buy: pool MIA balance = token reserve",
+      "actual": "1166347993",
+      "expected": "1166347993",
+      "pass": true
+    },
+    {
+      "label": "add with max sats below the quote fails (slippage)",
+      "actual": "(err u407)",
+      "expected": "(err u407)",
+      "pass": true
+    },
+    {
+      "label": "trader adds 20000 LP via core-v3 execute (max = ceil quote)",
+      "actual": "(ok (tuple (dk u20000) (dx u419600) (dy u2332695986)))",
+      "expected": "predicate",
+      "pass": true
+    },
+    {
+      "label": "add paid exactly the quoted sats",
+      "actual": "419600",
+      "expected": "419600",
+      "pass": true
+    },
+    {
+      "label": "add paid exactly the quoted MIA",
+      "actual": "2332695986",
+      "expected": "2332695986",
+      "pass": true
+    },
+    {
+      "label": "trader holds the LP",
+      "actual": "20000",
+      "expected": "20000",
+      "pass": true
+    },
+    {
+      "label": "after core add: pool sBTC balance = sbtc reserve",
+      "actual": "629400",
+      "expected": "629400",
+      "pass": true
+    },
+    {
+      "label": "after core add: pool MIA balance = token reserve",
+      "actual": "3499043979",
+      "expected": "3499043979",
+      "pass": true
+    },
+    {
+      "label": "trader adds 5,000 LP on the pool directly",
+      "actual": "(ok (tuple (lp u5000) (sbtc u104900) (token u583173997)))",
+      "expected": "predicate",
+      "pass": true
+    },
+    {
+      "label": "trader LP = 25,000",
+      "actual": "25000",
+      "expected": "25000",
+      "pass": true
+    },
+    {
+      "label": "locked seed LP lost no sats to the adds",
+      "actual": "209800",
+      "expected": "predicate",
+      "pass": true
+    },
+    {
+      "label": "locked seed LP lost no MIA to the adds",
+      "actual": "1166347994",
+      "expected": "predicate",
+      "pass": true
+    },
+    {
+      "label": "after direct adds: pool sBTC balance = sbtc reserve",
+      "actual": "734720",
+      "expected": "734720",
+      "pass": true
+    },
+    {
+      "label": "after direct adds: pool MIA balance = token reserve",
+      "actual": "4084550676",
+      "expected": "4084550676",
+      "pass": true
+    },
+    {
+      "label": "trader buys 50,000 sats of MIA via core-v3",
+      "actual": "(ok (tuple (dk u0) (dx u50000) (dy u259280354)))",
+      "expected": "predicate",
+      "pass": true
+    },
+    {
+      "label": "buy got exactly the quote",
+      "actual": "259280354",
+      "expected": "259280354",
+      "pass": true
+    },
+    {
+      "label": "sell with min-out above the quote fails (slippage)",
+      "actual": "(err u407)",
+      "expected": "(err u407)",
+      "pass": true
+    },
+    {
+      "label": "trader sells it back via core-v3",
+      "actual": "(ok (tuple (dk u0) (dx u259280354) (dy u49619)))",
+      "expected": "predicate",
+      "pass": true
+    },
+    {
+      "label": "sell got exactly the quote",
+      "actual": "49619",
+      "expected": "49619",
+      "pass": true
+    },
+    {
+      "label": "after core trades: pool sBTC balance = sbtc reserve",
+      "actual": "735001",
+      "expected": "735001",
+      "pass": true
+    },
+    {
+      "label": "after core trades: pool MIA balance = token reserve",
+      "actual": "4084550676",
+      "expected": "4084550676",
+      "pass": true
+    },
+    {
+      "label": "trader removes all 25020 LP via core-v3 (min = floor quote)",
+      "actual": "(ok (tuple (dk u25020) (dx u525120) (dy u2918202681)))",
+      "expected": "predicate",
+      "pass": true
+    },
+    {
+      "label": "remove paid exactly the quoted sats",
+      "actual": "525120",
+      "expected": "525120",
+      "pass": true
+    },
+    {
+      "label": "remove paid exactly the quoted MIA",
+      "actual": "2918202681",
+      "expected": "2918202681",
+      "pass": true
+    },
+    {
+      "label": "trader LP = 0",
+      "actual": "0",
+      "expected": "0",
+      "pass": true
+    },
+    {
+      "label": "locked seed LP still whole after the remove (sats)",
+      "actual": "209881",
+      "expected": "predicate",
+      "pass": true
+    },
+    {
+      "label": "end: pool sBTC balance = sbtc reserve",
+      "actual": "209881",
+      "expected": "209881",
+      "pass": true
+    },
+    {
+      "label": "end: pool MIA balance = token reserve",
+      "actual": "1166347995",
+      "expected": "1166347995",
+      "pass": true
+    }
+  ],
+  "url": "https://stxer.xyz/simulations/mainnet/4afa09ec0b181b3202118a48c93af3d3"
+}

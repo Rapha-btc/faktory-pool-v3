@@ -1,0 +1,344 @@
+{
+  "pool": "SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.b-faktory-pool-v3",
+  "status": "pass",
+  "checks": [
+    {
+      "label": "live b-faktory-pool-v3 source = contracts/deploy/faktory-pool-v3.clar",
+      "actual": "490999574bb6e5ee09cf1264ba2fd31913b863c7c1fc25af4e092721ab26dad1",
+      "expected": "490999574bb6e5ee09cf1264ba2fd31913b863c7c1fc25af4e092721ab26dad1",
+      "pass": true
+    },
+    {
+      "label": "pool not opened yet on mainnet",
+      "actual": "false",
+      "expected": "false",
+      "pass": true
+    },
+    {
+      "label": "chavita sBTC >= seed",
+      "actual": "6452083",
+      "expected": "predicate",
+      "pass": true
+    },
+    {
+      "label": "chavita B >= 221,696,139 B",
+      "actual": "22209209445403605",
+      "expected": "predicate",
+      "pass": true
+    },
+    {
+      "label": "initialize-pool-direct by a non-admin fails",
+      "actual": "(err u403)",
+      "expected": "(err u403)",
+      "pass": true
+    },
+    {
+      "label": "chavita initialize-pool-direct (6,446,950 sats + 221,696,139 B)",
+      "actual": "(ok true)",
+      "expected": "(ok true)",
+      "pass": true
+    },
+    {
+      "label": "reserves: sbtc = 6,446,950",
+      "actual": "6446950",
+      "expected": "6446950",
+      "pass": true
+    },
+    {
+      "label": "reserves: token = 221,696,139 B - 1 unit (asset proof to fee-to)",
+      "actual": "22169613899999999",
+      "expected": "22169613899999999",
+      "pass": true
+    },
+    {
+      "label": "lp-supply = seed",
+      "actual": "6446950",
+      "expected": "6446950",
+      "pass": true
+    },
+    {
+      "label": "all LP locked at SP000000000000000000002Q6VF78",
+      "actual": "6446950",
+      "expected": "6446950",
+      "pass": true
+    },
+    {
+      "label": "chavita holds no LP",
+      "actual": "0",
+      "expected": "0",
+      "pass": true
+    },
+    {
+      "label": "chavita paid exactly the seed sats",
+      "actual": "6446950",
+      "expected": "6446950",
+      "pass": true
+    },
+    {
+      "label": "chavita paid exactly 221,696,139 B",
+      "actual": "22169613900000000",
+      "expected": "22169613900000000",
+      "pass": true
+    },
+    {
+      "label": "second init fails",
+      "actual": "(err u403)",
+      "expected": "(err u403)",
+      "pass": true
+    },
+    {
+      "label": "after init: pool sBTC balance = sbtc reserve",
+      "actual": "6446950",
+      "expected": "6446950",
+      "pass": true
+    },
+    {
+      "label": "after init: pool B balance = token reserve",
+      "actual": "22169613899999999",
+      "expected": "22169613899999999",
+      "pass": true
+    },
+    {
+      "label": "core-v3 register-pool (chavita)",
+      "actual": "(ok u2)",
+      "expected": "predicate",
+      "pass": true
+    },
+    {
+      "label": "core-v3 buy with min-out above the quote fails (slippage)",
+      "actual": "(err u407)",
+      "expected": "predicate",
+      "pass": true
+    },
+    {
+      "label": "trader buys 100,000 sats of B via core-v3 execute (min-out = quote)",
+      "actual": "(ok (tuple (dk u0) (dx u100000) (dy u337291175419113)))",
+      "expected": "predicate",
+      "pass": true
+    },
+    {
+      "label": "trader got exactly the quoted B",
+      "actual": "337291175419113",
+      "expected": "337291175419113",
+      "pass": true
+    },
+    {
+      "label": "after core buy: pool sBTC balance = sbtc reserve",
+      "actual": "6546850",
+      "expected": "6546850",
+      "pass": true
+    },
+    {
+      "label": "after core buy: pool B balance = token reserve",
+      "actual": "21832322724580886",
+      "expected": "21832322724580886",
+      "pass": true
+    },
+    {
+      "label": "trader sells half of it via core-v3 execute (min-out = quote)",
+      "actual": "(ok (tuple (dk u0) (dx u168645587709556) (dy u49983)))",
+      "expected": "predicate",
+      "pass": true
+    },
+    {
+      "label": "trader got exactly the quoted sats",
+      "actual": "49983",
+      "expected": "49983",
+      "pass": true
+    },
+    {
+      "label": "after core sell: pool sBTC balance = sbtc reserve",
+      "actual": "6496816",
+      "expected": "6496816",
+      "pass": true
+    },
+    {
+      "label": "after core sell: pool B balance = token reserve",
+      "actual": "22000968312290442",
+      "expected": "22000968312290442",
+      "pass": true
+    },
+    {
+      "label": "trader buys 20,000 sats of B on the pool directly",
+      "actual": "(ok (tuple (amount-in u20000) (amount-out u67251349261474) (fee u20) (in-after-rebate u19920)))",
+      "expected": "predicate",
+      "pass": true
+    },
+    {
+      "label": "trader sells all remaining B on the pool directly",
+      "actual": "(ok (tuple (amount-in u235896936971031) (amount-out u69066) (fee u70) (in-after-rebate u235189246160117)))",
+      "expected": "predicate",
+      "pass": true
+    },
+    {
+      "label": "direct sell paid exactly the quote",
+      "actual": "69066",
+      "expected": "69066",
+      "pass": true
+    },
+    {
+      "label": "after direct trades: pool sBTC balance = sbtc reserve",
+      "actual": "6447660",
+      "expected": "6447660",
+      "pass": true
+    },
+    {
+      "label": "after direct trades: pool B balance = token reserve",
+      "actual": "22169613899999999",
+      "expected": "22169613899999999",
+      "pass": true
+    },
+    {
+      "label": "chavita buys 4,000 sats of B via core-v3",
+      "actual": "(ok (tuple (dk u0) (dx u4000) (dy u13690113989178)))",
+      "expected": "predicate",
+      "pass": true
+    },
+    {
+      "label": "chavita sells that B back via core-v3",
+      "actual": "(ok (tuple (dk u0) (dx u13690113989178) (dy u3968)))",
+      "expected": "predicate",
+      "pass": true
+    },
+    {
+      "label": "after chavita trades: pool sBTC balance = sbtc reserve",
+      "actual": "6447684",
+      "expected": "6447684",
+      "pass": true
+    },
+    {
+      "label": "after chavita trades: pool B balance = token reserve",
+      "actual": "22169613899999999",
+      "expected": "22169613899999999",
+      "pass": true
+    },
+    {
+      "label": "trader buys 300,000 sats of B via core-v3 (B for the add)",
+      "actual": "(ok (tuple (dk u0) (dx u300000) (dy u981886362336292)))",
+      "expected": "predicate",
+      "pass": true
+    },
+    {
+      "label": "add with max sats below the quote fails (slippage)",
+      "actual": "(err u407)",
+      "expected": "(err u407)",
+      "pass": true
+    },
+    {
+      "label": "trader adds 100000 LP via core-v3 execute (max = ceil quote)",
+      "actual": "(ok (tuple (dk u100000) (dx u104661) (dy u328647306674687)))",
+      "expected": "predicate",
+      "pass": true
+    },
+    {
+      "label": "add paid exactly the quoted sats",
+      "actual": "104661",
+      "expected": "104661",
+      "pass": true
+    },
+    {
+      "label": "add paid exactly the quoted B",
+      "actual": "328647306674687",
+      "expected": "328647306674687",
+      "pass": true
+    },
+    {
+      "label": "trader holds the LP",
+      "actual": "100000",
+      "expected": "100000",
+      "pass": true
+    },
+    {
+      "label": "trader adds 10,000 LP on the pool directly",
+      "actual": "(ok (tuple (lp u10000) (sbtc u10467) (token u32864730667469)))",
+      "expected": "predicate",
+      "pass": true
+    },
+    {
+      "label": "locked seed LP lost no sats to the adds",
+      "actual": "6747404",
+      "expected": "predicate",
+      "pass": true
+    },
+    {
+      "label": "locked seed LP lost no B to the adds",
+      "actual": "21187727537663712",
+      "expected": "predicate",
+      "pass": true
+    },
+    {
+      "label": "after adds: pool sBTC balance = sbtc reserve",
+      "actual": "6862552",
+      "expected": "6862552",
+      "pass": true
+    },
+    {
+      "label": "after adds: pool B balance = token reserve",
+      "actual": "21549305304467203",
+      "expected": "21549305304467203",
+      "pass": true
+    },
+    {
+      "label": "trader buys 50,000 sats of B via core-v3 after the adds",
+      "actual": "(ok (tuple (dk u0) (dx u50000) (dy u155251845415636)))",
+      "expected": "predicate",
+      "pass": true
+    },
+    {
+      "label": "buy got exactly the quote",
+      "actual": "155251845415636",
+      "expected": "155251845415636",
+      "pass": true
+    },
+    {
+      "label": "trader sells it back via core-v3",
+      "actual": "(ok (tuple (dk u0) (dx u155251845415636) (dy u49602)))",
+      "expected": "predicate",
+      "pass": true
+    },
+    {
+      "label": "trader removes all 110020 LP via core-v3 (min = floor quote)",
+      "actual": "(ok (tuple (dk u110020) (dx u115152) (dy u361577766803490)))",
+      "expected": "predicate",
+      "pass": true
+    },
+    {
+      "label": "remove paid exactly the quoted sats",
+      "actual": "115152",
+      "expected": "115152",
+      "pass": true
+    },
+    {
+      "label": "remove paid exactly the quoted B",
+      "actual": "361577766803490",
+      "expected": "361577766803490",
+      "pass": true
+    },
+    {
+      "label": "trader LP = 0",
+      "actual": "0",
+      "expected": "0",
+      "pass": true
+    },
+    {
+      "label": "locked seed LP still whole after the remove (sats)",
+      "actual": "6747698",
+      "expected": "predicate",
+      "pass": true
+    },
+    {
+      "label": "end: pool sBTC balance = sbtc reserve",
+      "actual": "6747698",
+      "expected": "6747698",
+      "pass": true
+    },
+    {
+      "label": "end: pool B balance = token reserve",
+      "actual": "21187727537663713",
+      "expected": "21187727537663713",
+      "pass": true
+    }
+  ],
+  "url": "https://stxer.xyz/simulations/mainnet/319100da483c4c713f3aa7201ec3e19f",
+  "priceSatsPerB": 0.029080118531067428
+}
