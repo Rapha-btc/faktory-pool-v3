@@ -21,13 +21,15 @@ const XYK_POOL = 'SM1793C4R5PZ4NS4VQ4WMP7SKKYVH8JZEWSZ9HCCR.xyk-pool-sbtc-stx-v-
 const STX_TOKEN = 'SM1793C4R5PZ4NS4VQ4WMP7SKKYVH8JZEWSZ9HCCR.token-stx-v-1-2';
 const SEED = 100000n;
 const read = (f) => fs.readFileSync(`${ROOT}${f}`, 'utf8');
+// DEPLOY=1: the comment-free, clarinet-formatted copies in contracts/deploy/ (the bytes that get deployed)
+const DIR = process.env.DEPLOY ? 'contracts/deploy' : 'contracts';
 
 const TOKENS = ['mia', 'flatearth', 'leo', 'lwb', 'pepe', 'rock', 'welsh', 'b'];
 function cfg(sym) {
   const smartName = sym === 'rock' ? 'rock-smart-faktory-v3' : `${sym}-smart-faktory-v3`;
   const scanName = `${sym}-smart-scan-v3`;
-  const smart = read(`contracts/${smartName}.clar`);
-  const scan = read(`contracts/${scanName}.clar`);
+  const smart = read(`${DIR}/${smartName}.clar`);
+  const scan = read(`${DIR}/${scanName}.clar`);
   const pool = smart.match(/define-constant POOL '\S+?\.([\w-]+)\)/)?.[1]
     ?? smart.match(/'SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22\.([\w-]+-pool[\w-]*)/)[1];
   const tokVar = /define-constant MIA '/.test(smart) ? 'MIA' : 'TOKEN';
@@ -36,7 +38,7 @@ function cfg(sym) {
   const asset = sym === 'b' ? 'B' : smart.match(new RegExp(`define-constant ${tokVar}-ASSET "([^"]+)"`))[1];
   const stxRatioArg = /\(define-public \(buy-with-stx[\s\S]*?\(alex-ratio uint\)/.test(smart) ? 'alex' : 'fak';
   return { sym, smartName, scanName, smart, scan, pool, token, asset, stxRatioArg,
-    poolSrc: read('contracts/faktory-pool-v3.clar'), SMART: `${D}.${smartName}`, SCAN: `${D}.${scanName}`, POOL: `${D}.${pool}` };
+    poolSrc: read(`${DIR}/faktory-pool-v3.clar`), SMART: `${D}.${smartName}`, SCAN: `${D}.${scanName}`, POOL: `${D}.${pool}` };
 }
 
 async function withRetry(fn) {

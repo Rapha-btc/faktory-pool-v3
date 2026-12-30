@@ -71,6 +71,14 @@ What each fork changes, nothing else:
 
 FAKFUN has no smart router: the reissued token trades only in its own pool, so there is no other route.
 
+### Deploy copies
+
+`contracts/deploy/` holds the bytes that get deployed: the pool and every smart / scan v3, comments stripped and
+`clarinet format`. `DEPLOY=1 node simulations/sim-smart-v3.mjs` runs the sims on them; 2026-12-30, 44/44 for all 8
+tokens (MIA https://stxer.xyz/simulations/mainnet/b1e5e444055f62a1ebea7f06188df17b,
+B https://stxer.xyz/simulations/mainnet/769d35cd9862c0bad061f2faf60cee93). The faktory-dao backend deploys the pool
+from `faktory-pool-v3` in `DEPLOYABLE_CONTRACTS` (pass `deployName`).
+
 ### Mainnet fork sims (stxer)
 
 `node simulations/sim-smart-v3.mjs [sym ...]` (default: all). Per token, one session, all from the real deployer,
