@@ -1,0 +1,281 @@
+{
+  "token": "flatearth",
+  "pool": "SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.flatearth-faktory-pool-v3",
+  "smart": "SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.flatearth-smart-faktory-v3",
+  "scan": "SPV9K21TBFAK4KNRJXF5DFP8N7W46G4V9RCJDC22.flatearth-smart-scan-v3",
+  "status": "passed",
+  "checks": [
+    {
+      "label": "deploy flatearth-faktory-pool-v3",
+      "actual": "(ok true)",
+      "expected": "(ok true)",
+      "pass": true
+    },
+    {
+      "label": "fork epoch 4.1 (unversioned => Clarity 7)",
+      "actual": "4.1",
+      "expected": "predicate",
+      "pass": true
+    },
+    {
+      "label": "deploy flatearth-smart-faktory-v3",
+      "actual": "(ok true)",
+      "expected": "(ok true)",
+      "pass": true
+    },
+    {
+      "label": "deploy flatearth-smart-scan-v3",
+      "actual": "(ok true)",
+      "expected": "(ok true)",
+      "pass": true
+    },
+    {
+      "label": "fund deployer 300k sats",
+      "actual": "(ok true)",
+      "expected": "(ok true)",
+      "pass": true
+    },
+    {
+      "label": "deployer got tokens from the external route",
+      "actual": "6561371091281",
+      "expected": "predicate",
+      "pass": true
+    },
+    {
+      "label": "initialize-pool-direct",
+      "actual": "(ok true)",
+      "expected": "(ok true)",
+      "pass": true
+    },
+    {
+      "label": "reserves after init: sbtc = seed",
+      "actual": "100000",
+      "expected": "100000",
+      "pass": true
+    },
+    {
+      "label": "reserves after init: token = seed + extra - 1",
+      "actual": "4374247394186",
+      "expected": "4374247394186",
+      "pass": true
+    },
+    {
+      "label": "core-v3 register-pool (admin)",
+      "actual": "(ok u1)",
+      "expected": "predicate",
+      "pass": true
+    },
+    {
+      "label": "register-pool by non-admin fails",
+      "actual": "(err u1001)",
+      "expected": "predicate",
+      "pass": true
+    },
+    {
+      "label": "scan snapshot fa = pool sbtc reserve",
+      "actual": "100000",
+      "expected": "100000",
+      "pass": true
+    },
+    {
+      "label": "scan snapshot fb = pool token reserve",
+      "actual": "4374247394186",
+      "expected": "4374247394186",
+      "pass": true
+    },
+    {
+      "label": "scan fak-out(1000) = pool buy quote",
+      "actual": "43137851049",
+      "expected": "43137851049",
+      "pass": true
+    },
+    {
+      "label": "smart simulate-sbtc-to-token(1000) = pool buy quote",
+      "actual": "43137851049",
+      "expected": "43137851049",
+      "pass": true
+    },
+    {
+      "label": "scan fak-out(20000) = pool buy quote",
+      "actual": "726609473750",
+      "expected": "726609473750",
+      "pass": true
+    },
+    {
+      "label": "smart simulate-sbtc-to-token(20000) = pool buy quote",
+      "actual": "726609473750",
+      "expected": "726609473750",
+      "pass": true
+    },
+    {
+      "label": "scan fak-out(99999) = pool buy quote",
+      "actual": "2182729704124",
+      "expected": "2182729704124",
+      "pass": true
+    },
+    {
+      "label": "smart simulate-sbtc-to-token(99999) = pool buy quote",
+      "actual": "2182729704124",
+      "expected": "2182729704124",
+      "pass": true
+    },
+    {
+      "label": "smart simulate-token-to-sbtc(242203157916) = pool sell quote (> 0)",
+      "actual": "5225",
+      "expected": "predicate",
+      "pass": true
+    },
+    {
+      "label": "buy-with-sbtc min-out = quote + 1 -> slippage err",
+      "actual": "(err u1000)",
+      "expected": "(err u1000)",
+      "pass": true
+    },
+    {
+      "label": "buy-with-sbtc 20k sats, 100% faktory, min-out = exact quote",
+      "actual": "(ok (tuple (sbtc-amount u20000) (token-from-dex u0) (token-from-fak u726609473750) (total-token-out u726609473750)))",
+      "expected": "predicate",
+      "pass": true
+    },
+    {
+      "label": "  trader token delta = quote",
+      "actual": "726609473750",
+      "expected": "726609473750",
+      "pass": true
+    },
+    {
+      "label": "  core-v3 printed a \"buy\" for the registered pool",
+      "actual": "true",
+      "expected": "true",
+      "pass": true
+    },
+    {
+      "label": "  pool sbtc reserve grew",
+      "actual": "119980",
+      "expected": "predicate",
+      "pass": true
+    },
+    {
+      "label": "sell-for-sbtc half, 100% faktory, min-out = exact quote",
+      "actual": "(ok (tuple (sbtc-from-dex u0) (sbtc-from-fak u10826) (token-amount u363304736875) (total-sbtc-out u10826)))",
+      "expected": "predicate",
+      "pass": true
+    },
+    {
+      "label": "  trader sbtc delta = quote",
+      "actual": "10826",
+      "expected": "10826",
+      "pass": true
+    },
+    {
+      "label": "sell-for-sbtc min-out = quote + 1 -> slippage err",
+      "actual": "(err u1000)",
+      "expected": "(err u1000)",
+      "pass": true
+    },
+    {
+      "label": "buy-with-sbtc 20k split 50/50 (flag true)",
+      "actual": "(ok (tuple (sbtc-amount u20000) (token-from-dex u415423492843) (token-from-fak u335415471204) (total-token-out u750838964047)))",
+      "expected": "predicate",
+      "pass": true
+    },
+    {
+      "label": "smart-buy-with-sbtc 20k",
+      "actual": "(ok (tuple (fak-ratio-used u3) (route-used \"Velar\") (sbtc-amount u20000) (token-out u817214421996)))",
+      "expected": "predicate",
+      "pass": true
+    },
+    {
+      "label": "smart-sell-for-sbtc 1/4 of holdings",
+      "actual": "(ok (tuple (fak-ratio-used u3) (route-used \"BitFlow\") (sbtc-out u16106) (token-amount u657977023161)))",
+      "expected": "predicate",
+      "pass": true
+    },
+    {
+      "label": "trader swaps 200k sats -> STX on xyk",
+      "actual": "(ok u563516763)",
+      "expected": "predicate",
+      "pass": true
+    },
+    {
+      "label": "buy-with-stx 140890258 uSTX all via faktory pool",
+      "actual": "(ok (tuple (stx-amount u140890258) (token-from-alex u0) (token-from-fak u941468016234) (total-token-out u941468016234)))",
+      "expected": "predicate",
+      "pass": true
+    },
+    {
+      "label": "  trader got tokens",
+      "actual": "941468016234",
+      "expected": "predicate",
+      "pass": true
+    },
+    {
+      "label": "buy-with-stx 140890258 uSTX split 50/50",
+      "actual": "(ok (tuple (stx-amount u140890258) (token-from-alex u1015786899380) (token-from-fak u298168162904) (total-token-out u1313955062284)))",
+      "expected": "predicate",
+      "pass": true
+    },
+    {
+      "label": "sell-for-stx 1/4 all via faktory pool",
+      "actual": "(ok (tuple (stx-from-alex u0) (stx-from-dex u187466984) (token-amount u1057338537000) (total-stx-out u187466984)))",
+      "expected": "predicate",
+      "pass": true
+    },
+    {
+      "label": "  trader got STX",
+      "actual": "187466984",
+      "expected": "predicate",
+      "pass": true
+    },
+    {
+      "label": "sell-for-stx 1/4 split 50/50",
+      "actual": "(ok (tuple (stx-from-alex u36570885) (stx-from-dex u53931190) (token-amount u1057338537000) (total-stx-out u90502075)))",
+      "expected": "predicate",
+      "pass": true
+    },
+    {
+      "label": "smart-buy-with-stx",
+      "actual": "(ok (tuple (alex-ratio-used u96) (route-used \"BitFlow\") (stx-amount u70445129) (token-out u1000022011094)))",
+      "expected": "predicate",
+      "pass": true
+    },
+    {
+      "label": "smart-sell-for-stx",
+      "actual": "(ok (tuple (alex-ratio-used u96) (route-used \"Velar\") (stx-out u54753296) (token-amount u778674771273)))",
+      "expected": "predicate",
+      "pass": true
+    },
+    {
+      "label": "pool sBTC balance >= reserve",
+      "actual": "true",
+      "expected": "true",
+      "pass": true
+    },
+    {
+      "label": "pool token balance >= reserve",
+      "actual": "true",
+      "expected": "true",
+      "pass": true
+    },
+    {
+      "label": "smart router holds no sBTC dust",
+      "actual": "0",
+      "expected": "0",
+      "pass": true
+    },
+    {
+      "label": "smart router holds no token dust",
+      "actual": "0",
+      "expected": "0",
+      "pass": true
+    }
+  ],
+  "url": "https://stxer.xyz/simulations/mainnet/bed0bb0b6aaa76bf4d8e0430bcad6685",
+  "externalRoute": {
+    "sats": 150000,
+    "tokens": "6561371091281",
+    "flag": true
+  },
+  "smartBuy": "(ok (tuple (fak-ratio-used u3) (route-used \"Velar\") (sbtc-amount u20000) (token-out u817214421996)))",
+  "smartSell": "(ok (tuple (fak-ratio-used u3) (route-used \"BitFlow\") (sbtc-out u16106) (token-amount u657977023161)))"
+}

@@ -51,3 +51,48 @@ typo cannot lock the pool. The admin starts as the deployer, the fee address as 
 - Mainnet fork (stxer), in the private review repo: `simulations/verify-pool-template-v3.cjs`, 51/51 on 2026-12-23
   (https://stxer.xyz/simulations/mainnet/f393ed2415fe75c985016d7e97da3e52): ceil LP fix, donation, sandwich caps, and
   T4: admin and fee address moves, old admin locked out, the next buy's fee reaches the new fee address.
+
+## Smart routers v3
+
+`live/` holds the smart routers and scans live in prod today, read from chain (SPV9K21). `contracts/<sym>-smart-faktory-v3.clar`
+and `contracts/<sym>-smart-scan-v3.clar` are their forks for this pool and `fakfun-core-v3`. Compare one with its live
+version, e.g. `code --diff live/pepe-smart-faktory.clar contracts/pepe-smart-faktory-v3.clar`.
+
+What each fork changes, nothing else:
+
+- `fakfun-core-v2` becomes `fakfun-core-v3`, the pool becomes `<sym>-faktory-pool-v3` (MIA still names `mia-pool-faktory-v3-3`).
+- `execute` passes the token and `u0 u0` limits; slippage stays on the router's own min-out (`ERR-SLIPPAGE u1000`).
+- Quotes read `get-exchange-quote` / `user-out`, reserves read `get-reserves-quote` (`sbtc`, `token`).
+- The old 0.1% deduction on sells is gone: this pool already returns the net amount.
+- Scans round the faktory fee up, like the pool.
+- rock: the live router called its pool directly; the fork goes through core-v3, the only caller this pool accepts.
+- b: the live router is old Clarity (`as-contract`). The fork uses `as-contract?`, each call allowed only the exact
+  sBTC, STX or B amount it moves.
+
+FAKFUN has no smart router: the reissued token trades only in its own pool, so there is no other route.
+
+### Mainnet fork sims (stxer)
+
+`node simulations/sim-smart-v3.mjs [sym ...]` (default: all). Per token, one session, all from the real deployer,
+unversioned deploys (Clarity 7), nothing signed or broadcast:
+
+1. Deploy the pool, the smart v3 and the scan v3.
+2. The deployer buys 150k sats of the token on the external DEX through the smart (fak-ratio 0), to get the market price.
+3. `initialize-pool-direct` with a 100k-sat seed at that price, then core-v3 `register-pool` (a non-admin call fails).
+4. Quotes: scan snapshot = pool reserves; scan `fak-out` and smart `simulate-*` = the pool quote, at three sizes.
+5. Trades from a real sBTC wallet: buy and sell in sBTC at the exact quote (quote + 1 fails `u1000`), 50/50 splits,
+   `smart-buy` / `smart-sell`, and every STX route. core-v3 prints the buy for the registered pool.
+6. After all trades: pool balances cover reserves, the router keeps no sBTC or token dust.
+
+Results in `simulations/results/smart-v3-<sym>.json`. 2026-12-30, 44/44 each:
+
+| Token | Sim |
+|---|---|
+| MIA | https://stxer.xyz/simulations/mainnet/438d11b69189427fea26c46a40523610 |
+| FlatEarth | https://stxer.xyz/simulations/mainnet/bed0bb0b6aaa76bf4d8e0430bcad6685 |
+| LEO | https://stxer.xyz/simulations/mainnet/6b9f896271bad01d94abcee66a41018d |
+| LWB | https://stxer.xyz/simulations/mainnet/98d6b4d161cecf69e95f8ca8c2172333 |
+| PEPE | https://stxer.xyz/simulations/mainnet/53f507dadecded0e8943685bf4bbd4b5 |
+| ROCK | https://stxer.xyz/simulations/mainnet/a94b38bfe6a529baf46f8096cd1ad7cd |
+| WELSH | https://stxer.xyz/simulations/mainnet/cd3d25bf02cf007c6a0e3431786147a2 |
+| B | https://stxer.xyz/simulations/mainnet/2a1f14d06f8cead04f8ae0841c1eb8ee |
