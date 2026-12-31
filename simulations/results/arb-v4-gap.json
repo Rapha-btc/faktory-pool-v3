@@ -1,0 +1,486 @@
+{
+  "status": "pass",
+  "checks": [
+    {
+      "label": "mia deploy mia-arbitrage-faktory-v4",
+      "actual": "(ok true)",
+      "pass": true
+    },
+    {
+      "label": "mia gap: sell u200000000000 into the pool v3",
+      "actual": "(ok (tuple (dk u0) (dx u200000000000) (dy u8900)))",
+      "pass": true
+    },
+    {
+      "label": "mia check-fak-bit-alex u100000000 reads",
+      "actual": "(ok (tuple (amt-in u100000000) (amt-out u0) (profit u0) (profitable false) (sbtc-out u0) (stx-out u0)))",
+      "pass": true
+    },
+    {
+      "label": "mia arb-fak-bit-alex u100000000 -> no profit",
+      "actual": "(err u3)",
+      "pass": true
+    },
+    {
+      "label": "mia check-fak-vel-alex u100000000 reads",
+      "actual": "(ok (tuple (amt-in u100000000) (amt-out u0) (profit u0) (profitable false) (sbtc-out u0) (stx-out u0)))",
+      "pass": true
+    },
+    {
+      "label": "mia arb-fak-vel-alex u100000000 -> no profit",
+      "actual": "(err u3)",
+      "pass": true
+    },
+    {
+      "label": "mia arb-fak-dlmm-alex dlmm v1 u100000000 -> no profit",
+      "actual": "(err u3)",
+      "pass": true
+    },
+    {
+      "label": "mia arb-fak-dlmm-alex dlmm v2 u100000000 -> no profit",
+      "actual": "(err u3)",
+      "pass": true
+    },
+    {
+      "label": "mia arb-fak-dlmm-alex dlmm v3 u100000000 -> no profit",
+      "actual": "(err u3)",
+      "pass": true
+    },
+    {
+      "label": "mia check-alex-bit-fak u100000000 reads",
+      "actual": "(ok (tuple (amt-in u100000000) (amt-out u7744778761) (profit u7644778761) (profitable true) (sbtc-out u41) (stx-out u117115)))",
+      "pass": true
+    },
+    {
+      "label": "mia arb-alex-bit-fak u100000000 -> profit 7644778761",
+      "actual": "(ok (tuple (token-in u100000000) (token-out u7744778761)))",
+      "pass": true
+    },
+    {
+      "label": "mia check-alex-vel-fak u100000000 reads",
+      "actual": "(ok (tuple (amt-in u100000000) (amt-out u7221840707) (profit u7121840707) (profitable true) (sbtc-out u41) (stx-out u117112)))",
+      "pass": true
+    },
+    {
+      "label": "mia arb-alex-vel-fak u100000000 -> profit 7121840707",
+      "actual": "(ok (tuple (token-in u100000000) (token-out u7221840707)))",
+      "pass": true
+    },
+    {
+      "label": "mia arb-alex-dlmm-fak dlmm v1 u100000000 -> profit 6650332099",
+      "actual": "(ok (tuple (token-in u100000000) (token-out u6750332099)))",
+      "pass": true
+    },
+    {
+      "label": "mia arb-alex-dlmm-fak dlmm v2 u100000000 -> profit 6066497870",
+      "actual": "(ok (tuple (token-in u100000000) (token-out u6166497870)))",
+      "pass": true
+    },
+    {
+      "label": "mia arb-alex-dlmm-fak dlmm v3 u100000000 -> no profit",
+      "actual": "(err u2003)",
+      "pass": true
+    },
+    {
+      "label": "mia check-fak-bit-alex u2000000000 reads",
+      "actual": "(ok (tuple (amt-in u2000000000) (amt-out u26396886) (profit u0) (profitable false) (sbtc-out u11) (stx-out u31224)))",
+      "pass": true
+    },
+    {
+      "label": "mia arb-fak-bit-alex u2000000000 -> no profit",
+      "actual": "(err u1001)",
+      "pass": true
+    },
+    {
+      "label": "mia check-fak-vel-alex u2000000000 reads",
+      "actual": "(ok (tuple (amt-in u2000000000) (amt-out u24023840) (profit u0) (profitable false) (sbtc-out u11) (stx-out u28417)))",
+      "pass": true
+    },
+    {
+      "label": "mia arb-fak-vel-alex u2000000000 -> no profit",
+      "actual": "(err u1001)",
+      "pass": true
+    },
+    {
+      "label": "mia arb-fak-dlmm-alex dlmm v1 u2000000000 -> no profit",
+      "actual": "(err u1001)",
+      "pass": true
+    },
+    {
+      "label": "mia arb-fak-dlmm-alex dlmm v2 u2000000000 -> no profit",
+      "actual": "(err u1001)",
+      "pass": true
+    },
+    {
+      "label": "mia arb-fak-dlmm-alex dlmm v3 u2000000000 -> no profit",
+      "actual": "(err u1001)",
+      "pass": true
+    },
+    {
+      "label": "mia check-alex-bit-fak u2000000000 reads",
+      "actual": "(ok (tuple (amt-in u2000000000) (amt-out u77617379118) (profit u75617379118) (profitable true) (sbtc-out u820) (stx-out u2341637)))",
+      "pass": true
+    },
+    {
+      "label": "mia arb-alex-bit-fak u2000000000 -> profit 75617379118",
+      "actual": "(ok (tuple (token-in u2000000000) (token-out u77617379118)))",
+      "pass": true
+    },
+    {
+      "label": "mia check-alex-vel-fak u2000000000 reads",
+      "actual": "(ok (tuple (amt-in u2000000000) (amt-out u33659259552) (profit u31659259552) (profitable true) (sbtc-out u821) (stx-out u2340652)))",
+      "pass": true
+    },
+    {
+      "label": "mia arb-alex-vel-fak u2000000000 -> profit 31659259552",
+      "actual": "(ok (tuple (token-in u2000000000) (token-out u33659259552)))",
+      "pass": true
+    },
+    {
+      "label": "mia arb-alex-dlmm-fak dlmm v1 u2000000000 -> profit 16827262092",
+      "actual": "(ok (tuple (token-in u2000000000) (token-out u18827262092)))",
+      "pass": true
+    },
+    {
+      "label": "mia arb-alex-dlmm-fak dlmm v2 u2000000000 -> profit 9922854662",
+      "actual": "(ok (tuple (token-in u2000000000) (token-out u11922854662)))",
+      "pass": true
+    },
+    {
+      "label": "mia arb-alex-dlmm-fak dlmm v3 u2000000000 -> no profit",
+      "actual": "(err u2003)",
+      "pass": true
+    },
+    {
+      "label": "mia check-fak-bit-alex u20000000000 reads",
+      "actual": "(ok (tuple (amt-in u20000000000) (amt-out u2895780355) (profit u0) (profitable false) (sbtc-out u1210) (stx-out u3420603)))",
+      "pass": true
+    },
+    {
+      "label": "mia arb-fak-bit-alex u20000000000 -> no profit",
+      "actual": "(err u1001)",
+      "pass": true
+    },
+    {
+      "label": "mia check-fak-vel-alex u20000000000 reads",
+      "actual": "(ok (tuple (amt-in u20000000000) (amt-out u2901320308) (profit u0) (profitable false) (sbtc-out u1210) (stx-out u3427149)))",
+      "pass": true
+    },
+    {
+      "label": "mia arb-fak-vel-alex u20000000000 -> no profit",
+      "actual": "(err u1001)",
+      "pass": true
+    },
+    {
+      "label": "mia arb-fak-dlmm-alex dlmm v1 u20000000000 -> no profit",
+      "actual": "(err u1001)",
+      "pass": true
+    },
+    {
+      "label": "mia arb-fak-dlmm-alex dlmm v2 u20000000000 -> no profit",
+      "actual": "(err u1001)",
+      "pass": true
+    },
+    {
+      "label": "mia arb-fak-dlmm-alex dlmm v3 u20000000000 -> no profit",
+      "actual": "(err u1001)",
+      "pass": true
+    },
+    {
+      "label": "mia check-alex-bit-fak u20000000000 reads",
+      "actual": "(ok (tuple (amt-in u20000000000) (amt-out u35021780234) (profit u15021780234) (profitable true) (sbtc-out u8176) (stx-out u23332988)))",
+      "pass": true
+    },
+    {
+      "label": "mia arb-alex-bit-fak u20000000000 -> profit 15021780234",
+      "actual": "(ok (tuple (token-in u20000000000) (token-out u35021780234)))",
+      "pass": true
+    },
+    {
+      "label": "mia check-alex-vel-fak u20000000000 reads",
+      "actual": "(ok (tuple (amt-in u20000000000) (amt-out u7592984235) (profit u0) (profitable false) (sbtc-out u8150) (stx-out u23235365)))",
+      "pass": true
+    },
+    {
+      "label": "mia arb-alex-vel-fak u20000000000 -> no profit",
+      "actual": "(err u1001)",
+      "pass": true
+    },
+    {
+      "label": "mia arb-alex-dlmm-fak dlmm v1 u20000000000 -> no profit",
+      "actual": "(err u1001)",
+      "pass": true
+    },
+    {
+      "label": "mia arb-alex-dlmm-fak dlmm v2 u20000000000 -> no profit",
+      "actual": "(err u1001)",
+      "pass": true
+    },
+    {
+      "label": "mia arb-alex-dlmm-fak dlmm v3 u20000000000 -> no profit",
+      "actual": "(err u2003)",
+      "pass": true
+    },
+    {
+      "label": "mia nothing stuck in mia-arbitrage-faktory-v4",
+      "actual": "(tuple (sbtc u0) (stx u0) (token u0))",
+      "pass": true
+    },
+    {
+      "label": "pepe deploy pepe-arbitrage-faktory-v4",
+      "actual": "(ok true)",
+      "pass": true
+    },
+    {
+      "label": "pepe gap: sell u20000000000 into the pool v3",
+      "actual": "(ok (tuple (dk u0) (dx u20000000000) (dy u8955)))",
+      "pass": true
+    },
+    {
+      "label": "pepe check-fak-bit-vel u10000000 reads",
+      "actual": "(ok (tuple (pepe-in u10000000) (pepe-out u0) (profit u0) (profitable false) (sbtc-out u0) (stx-out u0)))",
+      "pass": true
+    },
+    {
+      "label": "pepe arb-fak-bit-vel u10000000 -> no profit",
+      "actual": "(err u3)",
+      "pass": true
+    },
+    {
+      "label": "pepe check-fak-vel-vel u10000000 reads",
+      "actual": "(ok (tuple (pepe-in u10000000) (pepe-out u0) (profit u0) (profitable false) (sbtc-out u0) (stx-out u0)))",
+      "pass": true
+    },
+    {
+      "label": "pepe arb-fak-vel-vel u10000000 -> no profit",
+      "actual": "(err u3)",
+      "pass": true
+    },
+    {
+      "label": "pepe check-vel-bit-fak u10000000 reads",
+      "actual": "(ok (tuple (pepe-in u10000000) (pepe-out u829107806) (profit u819107806) (profitable true) (sbtc-out u42) (stx-out u122488)))",
+      "pass": true
+    },
+    {
+      "label": "pepe arb-vel-bit-fak u10000000 -> profit 819107806",
+      "actual": "(ok (tuple (token-in u10000000) (token-out u829107806)))",
+      "pass": true
+    },
+    {
+      "label": "pepe check-vel-vel-fak u10000000 reads",
+      "actual": "(ok (tuple (pepe-in u10000000) (pepe-out u768984501) (profit u758984501) (profitable true) (sbtc-out u42) (stx-out u122485)))",
+      "pass": true
+    },
+    {
+      "label": "pepe arb-vel-vel-fak u10000000 -> profit 758984501",
+      "actual": "(ok (tuple (token-in u10000000) (token-out u768984501)))",
+      "pass": true
+    },
+    {
+      "label": "pepe check-fak-bit-bit u10000000 reads",
+      "actual": "(ok (tuple (pepe-in u10000000) (pepe-out u0) (profit u0) (profitable false) (sbtc-out u0) (stx-out u0)))",
+      "pass": true
+    },
+    {
+      "label": "pepe arb-fak-bit-bit u10000000 -> no profit",
+      "actual": "(err u3)",
+      "pass": true
+    },
+    {
+      "label": "pepe check-fak-vel-bit u10000000 reads",
+      "actual": "(ok (tuple (pepe-in u10000000) (pepe-out u0) (profit u0) (profitable false) (sbtc-out u0) (stx-out u0)))",
+      "pass": true
+    },
+    {
+      "label": "pepe arb-fak-vel-bit u10000000 -> no profit",
+      "actual": "(err u3)",
+      "pass": true
+    },
+    {
+      "label": "pepe check-bit-bit-fak u10000000 reads",
+      "actual": "(ok (tuple (pepe-in u10000000) (pepe-out u715195429) (profit u705195429) (profitable true) (sbtc-out u42) (stx-out u122592)))",
+      "pass": true
+    },
+    {
+      "label": "pepe arb-bit-bit-fak u10000000 -> profit 705195429",
+      "actual": "(ok (tuple (token-in u10000000) (token-out u715195429)))",
+      "pass": true
+    },
+    {
+      "label": "pepe check-bit-vel-fak u10000000 reads",
+      "actual": "(ok (tuple (pepe-in u10000000) (pepe-out u682981835) (profit u672981835) (profitable true) (sbtc-out u43) (stx-out u122588)))",
+      "pass": true
+    },
+    {
+      "label": "pepe arb-bit-vel-fak u10000000 -> profit 672981835",
+      "actual": "(ok (tuple (token-in u10000000) (token-out u682981835)))",
+      "pass": true
+    },
+    {
+      "label": "pepe check-fak-bit-vel u200000000 reads",
+      "actual": "(ok (tuple (pepe-in u200000000) (pepe-out u2535478) (profit u0) (profitable false) (sbtc-out u11) (stx-out u31243)))",
+      "pass": true
+    },
+    {
+      "label": "pepe arb-fak-bit-vel u200000000 -> no profit",
+      "actual": "(err u1001)",
+      "pass": true
+    },
+    {
+      "label": "pepe check-fak-vel-vel u200000000 reads",
+      "actual": "(ok (tuple (pepe-in u200000000) (pepe-out u2306180) (profit u0) (profitable false) (sbtc-out u11) (stx-out u28418)))",
+      "pass": true
+    },
+    {
+      "label": "pepe arb-fak-vel-vel u200000000 -> no profit",
+      "actual": "(err u1001)",
+      "pass": true
+    },
+    {
+      "label": "pepe check-vel-bit-fak u200000000 reads",
+      "actual": "(ok (tuple (pepe-in u200000000) (pepe-out u8017838877) (profit u7817838877) (profitable true) (sbtc-out u857) (stx-out u2449003)))",
+      "pass": true
+    },
+    {
+      "label": "pepe arb-vel-bit-fak u200000000 -> profit 7817838877",
+      "actual": "(ok (tuple (token-in u200000000) (token-out u8017838877)))",
+      "pass": true
+    },
+    {
+      "label": "pepe check-vel-vel-fak u200000000 reads",
+      "actual": "(ok (tuple (pepe-in u200000000) (pepe-out u3311821842) (profit u3111821842) (profitable true) (sbtc-out u858) (stx-out u2447668)))",
+      "pass": true
+    },
+    {
+      "label": "pepe arb-vel-vel-fak u200000000 -> profit 3111821842",
+      "actual": "(ok (tuple (token-in u200000000) (token-out u3311821842)))",
+      "pass": true
+    },
+    {
+      "label": "pepe check-fak-bit-bit u200000000 reads",
+      "actual": "(ok (tuple (pepe-in u200000000) (pepe-out u16122275) (profit u0) (profitable false) (sbtc-out u70) (stx-out u198832)))",
+      "pass": true
+    },
+    {
+      "label": "pepe arb-fak-bit-bit u200000000 -> no profit",
+      "actual": "(err u1001)",
+      "pass": true
+    },
+    {
+      "label": "pepe check-fak-vel-bit u200000000 reads",
+      "actual": "(ok (tuple (pepe-in u200000000) (pepe-out u15899686) (profit u0) (profitable false) (sbtc-out u70) (stx-out u196088)))",
+      "pass": true
+    },
+    {
+      "label": "pepe arb-fak-vel-bit u200000000 -> no profit",
+      "actual": "(err u1001)",
+      "pass": true
+    },
+    {
+      "label": "pepe check-bit-bit-fak u200000000 reads",
+      "actual": "(ok (tuple (pepe-in u200000000) (pepe-out u1807966436) (profit u1607966436) (profitable true) (sbtc-out u858) (stx-out u2450744)))",
+      "pass": true
+    },
+    {
+      "label": "pepe arb-bit-bit-fak u200000000 -> profit 1607966436",
+      "actual": "(ok (tuple (token-in u200000000) (token-out u1807966436)))",
+      "pass": true
+    },
+    {
+      "label": "pepe check-bit-vel-fak u200000000 reads",
+      "actual": "(ok (tuple (pepe-in u200000000) (pepe-out u1140203912) (profit u940203912) (profitable true) (sbtc-out u859) (stx-out u2448806)))",
+      "pass": true
+    },
+    {
+      "label": "pepe arb-bit-vel-fak u200000000 -> profit 940203912",
+      "actual": "(ok (tuple (token-in u200000000) (token-out u1140203912)))",
+      "pass": true
+    },
+    {
+      "label": "pepe check-fak-bit-vel u2000000000 reads",
+      "actual": "(ok (tuple (pepe-in u2000000000) (pepe-out u301263814) (profit u0) (profitable false) (sbtc-out u1312) (stx-out u3709706)))",
+      "pass": true
+    },
+    {
+      "label": "pepe arb-fak-bit-vel u2000000000 -> no profit",
+      "actual": "(err u1001)",
+      "pass": true
+    },
+    {
+      "label": "pepe check-fak-vel-vel u2000000000 reads",
+      "actual": "(ok (tuple (pepe-in u2000000000) (pepe-out u301871210) (profit u0) (profitable false) (sbtc-out u1312) (stx-out u3717188)))",
+      "pass": true
+    },
+    {
+      "label": "pepe arb-fak-vel-vel u2000000000 -> no profit",
+      "actual": "(err u1001)",
+      "pass": true
+    },
+    {
+      "label": "pepe check-vel-bit-fak u2000000000 reads",
+      "actual": "(ok (tuple (pepe-in u2000000000) (pepe-out u3257168244) (profit u1257168244) (profitable true) (sbtc-out u8545) (stx-out u24403529)))",
+      "pass": true
+    },
+    {
+      "label": "pepe arb-vel-bit-fak u2000000000 -> profit 1257168244",
+      "actual": "(ok (tuple (token-in u2000000000) (token-out u3257168244)))",
+      "pass": true
+    },
+    {
+      "label": "pepe check-vel-vel-fak u2000000000 reads",
+      "actual": "(ok (tuple (pepe-in u2000000000) (pepe-out u694022843) (profit u0) (profitable false) (sbtc-out u8513) (stx-out u24271159)))",
+      "pass": true
+    },
+    {
+      "label": "pepe arb-vel-vel-fak u2000000000 -> no profit",
+      "actual": "(err u1001)",
+      "pass": true
+    },
+    {
+      "label": "pepe check-fak-bit-bit u2000000000 reads",
+      "actual": "(ok (tuple (pepe-in u2000000000) (pepe-out u1594477643) (profit u0) (profitable false) (sbtc-out u6964) (stx-out u19694932)))",
+      "pass": true
+    },
+    {
+      "label": "pepe arb-fak-bit-bit u2000000000 -> no profit",
+      "actual": "(err u1001)",
+      "pass": true
+    },
+    {
+      "label": "pepe check-fak-vel-bit u2000000000 reads",
+      "actual": "(ok (tuple (pepe-in u2000000000) (pepe-out u1597282322) (profit u0) (profitable false) (sbtc-out u6964) (stx-out u19729686)))",
+      "pass": true
+    },
+    {
+      "label": "pepe arb-fak-vel-bit u2000000000 -> no profit",
+      "actual": "(err u1001)",
+      "pass": true
+    },
+    {
+      "label": "pepe check-bit-bit-fak u2000000000 reads",
+      "actual": "(ok (tuple (pepe-in u2000000000) (pepe-out u695017819) (profit u0) (profitable false) (sbtc-out u8533) (stx-out u24382067)))",
+      "pass": true
+    },
+    {
+      "label": "pepe arb-bit-bit-fak u2000000000 -> no profit",
+      "actual": "(err u1001)",
+      "pass": true
+    },
+    {
+      "label": "pepe check-bit-vel-fak u2000000000 reads",
+      "actual": "(ok (tuple (pepe-in u2000000000) (pepe-out u695961346) (profit u0) (profitable false) (sbtc-out u8552) (stx-out u24382067)))",
+      "pass": true
+    },
+    {
+      "label": "pepe arb-bit-vel-fak u2000000000 -> no profit",
+      "actual": "(err u1001)",
+      "pass": true
+    },
+    {
+      "label": "pepe nothing stuck in pepe-arbitrage-faktory-v4",
+      "actual": "(tuple (sbtc u0) (stx u0) (token u0))",
+      "pass": true
+    }
+  ],
+  "url": "https://stxer.xyz/simulations/mainnet/4767c2829e313e2abaec98808feab559"
+}
